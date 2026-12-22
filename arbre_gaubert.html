@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Arbre des Gaubert</title>
+<meta name="claude:search" content="Arbre généalogique interactif de la famille Gaubert, sur six générations de 1766 à 2022. On touche une personne pour lire sa fiche (naissance, décès, métier, vie) et passer à ses parents, son conjoint ou ses enfants. Les couleurs vert, bleu et jaune indiquent le niveau de certitude.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600&family=Alegreya+Sans:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101c);--ink:light-dark(#241a2b,#f3edf6);--soft:light-dark(#5d5265,#bcaec5);--top:light-dark(#4a2560,#341a45);--line:light-dark(#8b7d94,#8d7b99);--pair:light-dark(#efeaf2,#2a2031);--rule:light-dark(#ddd4e2,#433549);
+--vert:light-dark(#d9f0dc,#1d4527);--vertb:light-dark(#2f8a43,#5dbb72);--bleu:light-dark(#dce9fa,#1f3a5e);--bleub:light-dark(#2f6fc0,#74a9ec);--jaune:light-dark(#fff0bf,#54430f);--jauneb:light-dark(#c08a00,#e4b63a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;cursor:pointer}
+:focus-visible{outline:3px solid var(--jauneb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--top);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+h1{font-size:clamp(26px,5vw,36px)}
+header select{background:#fff;color:#241a2b;border:0;padding:0 10px;font-size:16px;flex:0 1 270px}
+</style>
+<header><h1>Arbre des Gaubert</h1><select id="aller" aria-label="Aller à une personne"><option value="">Aller à une personne…</option></select></header>
+
+<style>
+main{position:relative;overflow:hidden}
+#vue{position:absolute;inset:0;overflow:auto;cursor:grab;display:flex}
+#vue.tire{cursor:grabbing;user-select:none}
+#arbre{flex:none;margin:auto;display:block;font-family:"Alegreya Sans",system-ui,sans-serif}
+.p{cursor:pointer;outline:none}
+.p rect{stroke-width:1.5}.p text{text-anchor:middle;fill:var(--ink)}
+.p .n{font-weight:700;font-size:14.5px}.p .d{font-size:13px}.p .q{font-size:12.5px;fill:var(--soft)}
+.p:hover rect{stroke-width:2.5}.p.on rect{stroke:var(--ink);stroke-width:3.5}.p:focus-visible rect{stroke:var(--jauneb);stroke-width:4}
+.vert rect{fill:var(--vert);stroke:var(--vertb)}.bleu rect{fill:var(--bleu);stroke:var(--bleub)}.jaune rect{fill:var(--jaune);stroke:var(--jauneb)}
+.g{fill:var(--soft);font-size:12.5px}.m{fill:var(--soft);font-size:12.5px;text-anchor:middle}
+nav{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+nav button{background:var(--bg);border:1px solid var(--line);min-width:44px;padding:0 12px}
+</style>
+<main><div id="vue"><svg id="arbre" viewBox="0 0 760 1010" role="group" aria-label="Arbre généalogique"></svg></div>
+<nav aria-label="Zoom"><button id="moins" aria-label="Réduire">−</button><button id="tout">Tout voir</button><button id="plus" aria-label="Agrandir">+</button></nav></main>
+
+<style>
+aside{border-top:3px solid var(--top);padding:14px 16px 18px;overflow:auto;max-height:46vh;background:var(--bg)}
+aside h2{font-size:25px}
+aside p{margin:8px 0}
+aside dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:10px 0}
+dt{color:var(--soft)}dd{margin:0}
+.tete{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.tete button{background:none;border:1px solid var(--line);padding:0 12px}
+.cle{display:flex;gap:9px;align-items:start;margin:6px 0}
+.cle i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid;margin-top:4px}
+.cle .vert{background:var(--vert);border-color:var(--vertb)}.cle .bleu{background:var(--bleu);border-color:var(--bleub)}.cle .jaune{background:var(--jaune);border-color:var(--jauneb)}
+.liens{border-top:1px solid var(--rule);padding-top:10px;margin-top:12px;display:grid;gap:8px}
+.rang{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}
+.rang>span{color:var(--soft);padding-top:9px}.rang div{display:flex;flex-wrap:wrap;gap:6px}
+.liens button{background:var(--pair);border:1px solid var(--rule);padding:4px 12px;text-align:left}
+@media(min-width:860px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px}header{grid-column:1/-1}aside{max-height:none;border-top:0;border-left:1px solid var(--rule);padding:22px}}
+</style>
+<aside id="fiche" aria-live="polite"></aside>
+
+<script>
+{
+// x, y : place dans l'arbre · s : certitude · par : parents · ep : conjoint
+const G=[
+{id:'anne-sardois',n:'Anne Sardois',f:1,x:24,y:60,s:'bleu',d:'v. 1766 – 1832',q:'Veuve Balat',nai:'Vers 1766',dec:'29 février 1832, Durfort',met:'',
+ vie:['Veuve d’Antoine Balat depuis environ deux ans quand elle met au monde un fils, en 1806. Le père est déclaré inconnu.','Elle vit alors à Gandissau, à Durfort.'],src:'Naissance de Gaubert (1806), mariage de 1833'},
+{id:'antoine-gouges',n:'Antoine Gouges',x:210,y:60,s:'bleu',d:'† 1809',q:'Durfort',nai:'Inconnue',dec:'25 septembre 1809, Durfort',ep:'marguerite-bouedon',vie:[],src:'Mariage de 1833'},
+{id:'marguerite-bouedon',n:'Marg. Bouédon (?)',t:'Marguerite Bouédon (?)',f:1,x:396,y:60,s:'jaune',d:'† après 1833',q:'Durfort',nai:'Inconnue',dec:'Après janvier 1833',ep:'antoine-gouges',vie:['Son nom est difficile à lire dans l’acte.'],src:'Mariage de 1833'},
+{id:'gaubert-dit-balat',n:'Gaubert, dit Balat',x:24,y:192,s:'vert',d:'1806 – après 1877',q:'Cultivateur',nai:'2 mars 1806, Durfort',dec:'Après novembre 1877',met:'Cultivateur',par:['anne-sardois'],ep:'lucie-gouges',
+ vie:['C’est de lui que vient le nom de famille. Né de père inconnu, il reçoit « Gaubert » comme prénom. Il le porte comme seul nom et le transmet à ses enfants.','« Balat » est le nom du mari défunt de sa mère.'],mar:'31 janvier 1833, Durfort',src:'Actes de naissance (1806) et de mariage (1833)'},
+{id:'lucie-gouges',n:'Lucie Gouges',f:1,x:24,y:268,s:'vert',d:'1805 – après 1877',q:'Ménagère',nai:'5 juin 1805, Durfort',dec:'Après novembre 1877',met:'Ménagère',par:['antoine-gouges','marguerite-bouedon'],ep:'gaubert-dit-balat',mar:'31 janvier 1833, Durfort',vie:['Sa date de naissance est notée dans le calendrier républicain : 16 prairial an XIII.'],src:'Acte de mariage (1833)'},
+{id:'pierre-borderies',n:'Pierre Borderies',x:210,y:192,s:'bleu',d:'† après 1877',q:'Cultivateur',nai:'Inconnue',dec:'Après novembre 1877',met:'Cultivateur',ep:'catherine-lanies',vie:['Il vit à Moissac, section Saint-Pierre.'],src:'Mariage de 1877'},
+{id:'catherine-lanies',n:'Cath. Laniès (?)',t:'Catherine Laniès (?)',f:1,x:210,y:268,s:'jaune',d:'† après 1877',q:'Sans profession',nai:'Inconnue',dec:'Après novembre 1877',met:'Sans profession',ep:'pierre-borderies',vie:['Son nom est difficile à lire dans l’acte.'],src:'Mariage de 1877'},
+{id:'jean-marie-sudre',n:'Jean Marie Sudre',x:396,y:192,s:'bleu',d:'v. 1829 – après 1887',q:'Cultivateur',nai:'Vers 1829',dec:'Après octobre 1887',met:'Cultivateur',ep:'pauline-cabos',vie:['On l’appelle « Philippe ». Il vit à Montgiscard en 1887.'],src:'Mariage de 1887'},
+{id:'pauline-cabos',n:'Pauline Cabos (?)',f:1,x:396,y:268,s:'jaune',d:'v. 1827 – après 1887',q:'Cultivatrice',nai:'Vers 1827',dec:'Après octobre 1887',met:'Cultivatrice',ep:'jean-marie-sudre',vie:['On l’appelle « Marie ». Son nom de famille est difficile à lire dans l’acte.'],src:'Mariage de 1887'},
+{id:'bertrand-algans',n:'Bertrand Algans',x:582,y:192,s:'bleu',d:'v. 1830 – après 1887',q:'Cultivateur',nai:'Vers 1830',dec:'Après octobre 1887',met:'Cultivateur',ep:'marguerite-arnaud',vie:['Il vit à Baziège en 1887.'],src:'Mariage de 1887'},
+{id:'marguerite-arnaud',n:'Marguerite Arnaud',f:1,x:582,y:268,s:'bleu',d:'v. 1841 – après 1887',q:'Ménagère',nai:'Vers 1841',dec:'Après octobre 1887',met:'Ménagère',ep:'bertrand-algans',vie:['Elle vit à Baziège en 1887.'],src:'Mariage de 1887'},
+{id:'pierre-gaubert',n:'Pierre Gaubert',x:24,y:408,s:'vert',d:'1848 – ?',q:'Cantonnier',nai:'16 mai 1848, Las Fargues, Durfort',dec:'Date inconnue',met:'Cantonnier',par:['gaubert-dit-balat','lucie-gouges'],ep:'marthe-borderies',mar:'11 novembre 1877, Moissac',vie:['Il quitte Durfort pour Moissac, où il entretient les routes.','À son mariage, il est le seul de la famille à savoir signer.'],src:'Actes de naissance (1848) et de mariage (1877)'},
+{id:'marthe-borderies',n:'Marthe Borderies',f:1,x:210,y:408,s:'vert',d:'1859 – ?',q:'Sans profession',nai:'25 janvier 1859, Moissac',dec:'Date inconnue',met:'Sans profession',par:['pierre-borderies','catherine-lanies'],ep:'pierre-gaubert',mar:'11 novembre 1877, Moissac',vie:['Elle se marie à 18 ans et vit à Moissac, section Saint-Laurent, en 1894.'],src:'Acte de mariage (1877)'},
+{id:'guillaume-sudre',n:'Guillaume Sudre',x:396,y:408,s:'vert',d:'1865 – avant 1936',q:'Cultivateur',nai:'2 juin 1865, Mourvilles-Basses',dec:'Entre 1907 et 1936',met:'Cultivateur',par:['jean-marie-sudre','pauline-cabos'],ep:'madeleine-algans',mar:'23 octobre 1887, Baziège',vie:['Sa fiche militaire le décrit : cheveux blonds, yeux bleus, visage ovale, 1,64 m.','Il change souvent de village : Fourquevaux, Sainte-Foy-d’Aigrefeuille, Belberaud, Flourens, Saint-Orens, Lauzerville.'],src:'Acte de mariage (1887), fiche militaire'},
+{id:'madeleine-algans',n:'Madeleine Algans',f:1,x:582,y:408,s:'vert',d:'1867 – après 1936',q:'Couturière',nai:'4 janvier 1867, Baziège',dec:'Après 1936',met:'Couturière, puis ménagère',par:['bertrand-algans','marguerite-arnaud'],ep:'guillaume-sudre',mar:'23 octobre 1887, Baziège',vie:['Veuve, elle vit chez sa fille Anna et son gendre Henri à Rebigue dans les années 1930.'],src:'Acte de mariage (1887), recensements'},
+{id:'joseph-pierre-gaubert',n:'Joseph Pierre Gaubert',x:16,y:564,w:170,s:'vert',d:'1884 – 1915',q:'Mort pour la France',nai:'Mars 1884, Moissac',dec:'17 juin 1915, Les Paroches (Meuse)',met:'Boulanger',par:['pierre-gaubert','marthe-borderies'],vie:['Il fait son service au 11e régiment d’infanterie, de 1905 à 1907.','Rappelé en août 1914 au 59e régiment, celui de Foix, il meurt de ses blessures à 31 ans.','Il repose au cimetière militaire de Vaux-Racine, à Saint-Mihiel.'],src:'Fiche militaire'},
+{id:'henri-gaubert',n:'Henri Joseph Gaubert',x:210,y:564,w:190,s:'vert',d:'1894 – 1969',q:'Cultivateur, fermier',nai:'3 mai 1894, Moissac',dec:'3 janvier 1969, Labastide-Saint-Sernin',met:'Cultivateur, fermier',par:['pierre-gaubert','marthe-borderies'],ep:'anna-sudre',mar:'22 avril 1922, probablement à Préserville',vie:['Il s’engage à 19 ans dans les chasseurs d’Afrique et reste dans l’armée d’Afrique jusqu’en 1920.','Il devient ensuite fermier, à Clermont-le-Fort puis à Rebigue.','En 1939, il est rappelé à la Poudrerie nationale de Toulouse.','À 19 ans, il mesure 1,67 m et a les cheveux châtains et les yeux marron.'],src:'Acte de naissance, fiche militaire, recensements'},
+{id:'anna-sudre',n:'Anna Sudre',f:1,x:471,y:564,w:190,s:'vert',d:'1899 – 1985',q:'Ménagère',nai:'24 juillet 1899, Saint-Orens-de-Gameville',dec:'29 août 1985, Toulouse',met:'Ménagère',par:['guillaume-sudre','madeleine-algans'],ep:'henri-gaubert',mar:'22 avril 1922, probablement à Préserville',vie:['Elle vit à Rebigue avec Henri, leurs enfants et sa mère Madeleine dans les années 1930.'],src:'Acte de naissance, fichier des décès, recensements'},
+{id:'celine-gaubert',n:'Céline Gaubert',f:1,x:16,y:720,w:170,s:'jaune',d:'1922 – 2004 (?)',q:'Dates à confirmer',nai:'1922, probablement à Préserville',dec:'2004, probablement à Lagardelle-sur-Lèze',par:['henri-gaubert','anna-sudre'],vie:['Elle vit à Rebigue avec ses parents en 1931 et 1936.'],src:'Recensements'},
+{id:'marie-jeanne-gaubert',n:'Marie-Jeanne Gaubert',f:1,x:202,y:720,w:170,s:'bleu',d:'Née en 1927',q:'',nai:'1927',dec:'',par:['henri-gaubert','anna-sudre'],vie:[],src:'Recensements'},
+{id:'paul-gaubert',n:'Paul Gaubert',t:'Paul Guillaume Gaubert',x:396,y:720,s:'bleu',d:'1930 – 2015',q:'Employé',nai:'16 février 1930, Rebigue',dec:'12 juillet 2015, Toulouse',met:'Employé',par:['henri-gaubert','anna-sudre'],ep:'jeannine-guy',mar:'24 octobre 1953, Auzielle',vie:['Il grandit à Rebigue, vit au Vernet puis à Gargas.','Il est enterré au vieux cimetière de Labastide-Saint-Sernin.'],src:'Recensements, documents de notaire. Acte de naissance demandé.'},
+{id:'jeannine-guy',n:'Jeannine Guy',f:1,x:582,y:720,s:'bleu',d:'1934 – 2022',q:'Parents à trouver',nai:'25 décembre 1934, Toulouse',dec:'3 octobre 2022, Fronton',ep:'paul-gaubert',mar:'24 octobre 1953, Auzielle',vie:['On cherche encore les noms de ses parents. Si vous les connaissez, dites-le !'],src:'Documents de notaire. Actes de naissance et de décès demandés.'},
+{id:'joseph-henri-gaubert',n:'Joseph Henri Gaubert',x:471,y:868,w:190,s:'bleu',d:'1954 – 2019',q:'',nai:'10 juillet 1954, Toulouse',dec:'19 octobre 2019, Saint-Jean',par:['paul-gaubert','jeannine-guy'],vie:['Il vivait à Labastide-Saint-Sernin.'],src:'Document de notaire. Acte de décès demandé.'}
+];
+const SUR={vert:'Certain : acte ou fiche militaire lu, naissance datée',bleu:'Presque sûr : sources concordantes, acte pas encore lu ou dates incomplètes',jaune:'À confirmer : nom ou dates incertains'};
+const $=i=>document.getElementById(i),qui=i=>G.find(p=>p.id===i),nom=p=>p.t||p.n;
+const vue=$('vue'),svg=$('arbre'),fiche=$('fiche');
+const couples=[[202,52,356,84],[16,184,170,176],[202,184,170,160],[388,184,170,160],[574,184,170,160],[16,400,356,102],[388,400,356,102],[202,556,467,102],[388,712,356,102]];
+const gens=[44,176,392,548,704,868+16],maries=[[101,352,'Mariés en 1833'],[194,494,'Mariés en 1877'],[566,494,'Mariés en 1887'],[436,650,'Mariés en 1922'],[566,806,'Mariés en 1953']];
+svg.innerHTML=couples.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--pair)"/>`).join('')
++`<path fill="none" stroke="var(--line)" stroke-width="1.6" d="M101 128V192M380 136V156H194V302H178M101 360V408M287 344V408M473 344V408M659 344V408M194 502V530M101 564V530H305V564M566 502V564M436 658V686M101 720V686H473V720M287 686V720M566 814V868"/>`
++gens.map((y,i)=>`<text class="g" x="16" y="${y}">Génération ${i+1}</text>`).join('')
++maries.map(([x,y,t])=>`<text class="m" x="${x}" y="${y}">${t}</text>`).join('')
++G.map(p=>{const w=p.w||154,c=p.x+w/2,k=p.q?0:9;return `<g class="p ${p.s}" data-p="${p.id}" tabindex="0" role="button" aria-label="${nom(p)}, ${p.d}"><rect x="${p.x}" y="${p.y}" width="${w}" height="68" rx="9"/><text class="n" x="${c}" y="${p.y+23+k}">${p.n}</text><text class="d" x="${c}" y="${p.y+41+k}">${p.d}</text><text class="q" x="${c}" y="${p.y+57}">${p.q}</text></g>`}).join('');
+$('aller').innerHTML+=[...G].reverse().map(p=>`<option value="${p.id}">${nom(p)}</option>`).join('');
+
+let z=1,choix=null;
+const ajuste=()=>Math.min((vue.clientWidth-8)/760,(vue.clientHeight-8)/1010);
+const zoom=v=>{const a=z,cx=(vue.scrollLeft+vue.clientWidth/2)/a,cy=(vue.scrollTop+vue.clientHeight/2)/a;z=Math.max(.3,Math.min(2.5,v));svg.style.width=760*z+'px';svg.style.height=1010*z+'px';vue.scrollTo(cx*z-vue.clientWidth/2,cy*z-vue.clientHeight/2)};
+const centre=p=>vue.scrollTo({left:(p.x+(p.w||154)/2)*z-vue.clientWidth/2,top:(p.y+34)*z-vue.clientHeight/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const cle=s=>`<div class="cle"><i class="${s}"></i><span>${SUR[s]}</span></div>`;
+const rang=(t,l)=>l.length?`<div class="rang"><span>${t}</span><div>${l.map(p=>`<button data-p="${p.id}">${nom(p)}</button>`).join('')}</div></div>`:'';
+function montre(id){
+ const p=qui(id);choix=p||null;
+ svg.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.dataset.p===id));
+ $('aller').value=p?id:'';
+ if(!p){fiche.innerHTML=`<h2>Six générations</h2><p>Touchez une personne pour lire son histoire. Faites glisser l’arbre pour vous déplacer.</p>${cle('vert')}${cle('bleu')}${cle('jaune')}`;return}
+ const e=p.f?'e':'',pere=(p.par||[]).map(qui),enf=G.filter(q=>q.par?.includes(id)),fra=p.par?G.filter(q=>q!==p&&q.par&&q.par.join()===p.par.join()):[];
+ const l=[['Né'+e,p.nai],['Décédé'+e,p.dec],['Métier',p.met],['Marié'+e,p.mar]].filter(r=>r[1]);
+ fiche.innerHTML=`<div class="tete"><h2>${nom(p)}</h2><button id="ferme">Fermer</button></div><dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>${p.vie.map(t=>`<p>${t}</p>`).join('')}<div class="liens">${rang('Parents',pere)}${rang('Conjoint'+e,p.ep?[qui(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':'Enfant',enf)}</div><div class="liens">${cle(p.s)}<div>Sources : ${p.src}</div></div>`;
+ fiche.scrollTop=0;requestAnimationFrame(()=>centre(p));
+}
+const va=id=>{try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch{}montre(id)};
+let bouge=false,dep=null;
+vue.addEventListener('pointerdown',e=>{bouge=false;if(e.pointerType==='mouse'&&e.button===0)dep=[e.clientX,e.clientY,vue.scrollLeft,vue.scrollTop]});
+addEventListener('pointermove',e=>{if(!dep)return;const a=e.clientX-dep[0],b=e.clientY-dep[1];if(Math.hypot(a,b)>5){bouge=true;vue.classList.add('tire')}if(bouge)vue.scrollTo(dep[2]-a,dep[3]-b)});
+addEventListener('pointerup',()=>{dep=null;vue.classList.remove('tire')});
+svg.addEventListener('click',e=>{const g=e.target.closest('.p');if(g&&!bouge)va(g.dataset.p)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.p');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();va(g.dataset.p)}});
+fiche.addEventListener('click',e=>{const b=e.target.closest('button');if(b)va(b.dataset.p||'')});
+$('aller').addEventListener('change',e=>va(e.target.value));
+$('plus').onclick=()=>zoom(z*1.25);$('moins').onclick=()=>zoom(z/1.25);$('tout').onclick=()=>zoom(ajuste());
+addEventListener('hashchange',()=>montre(location.hash.slice(1)));
+montre('');
+zoom(vue.clientWidth<800?1:Math.max(1,Math.min(1.35,(vue.clientWidth-24)/760)));
+const h=qui(location.hash.slice(1));
+if(h)montre(h.id);else vue.scrollTo(566*z-vue.clientWidth/2,99999);
+}
+</script>
+</body>
+</html>
