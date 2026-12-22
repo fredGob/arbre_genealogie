@@ -123,7 +123,7 @@ function montre(id){
  const l=p.viv?[]:[['Naissance',p.nai],['Décès',p.dec],['Métier',p.met],['Mariage',p.mar],['Lieux de vie',p.lv]].filter(r=>r[1]);
  const vie=p.viv?['Pour respecter sa vie privée, seul son nom figure dans cet arbre.']:(p.vie||[]);
  contenu.innerHTML=`<div class="tete"><h2>${nom(p)}</h2><button id="ferme" type="button">Fermer</button></div>${l.length?`<dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:''}${vie.map(t=>`<p>${t}</p>`).join('')}<div class="liens">${rang('Parents',pere)}${rang('Conjoint'+(p.ep&&qui(p.ep)&&qui(p.ep).f?'e':''),p.ep?[qui(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':enf[0]?.f?'Fille':'Fils',enf)}</div><div class="liens">${cle(p.s)}<div>Sources : ${p.viv?'famille':p.src}</div></div>`;
- contenu.scrollTop=0;ficheRepliee=false;appliqueFiche();requestAnimationFrame(()=>centre(p));
+ contenu.scrollTop=0;ficheRepliee=false;appliqueFiche();
 }
 const va=id=>{try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch{}montre(id)};
 svg.addEventListener('click',e=>{const g=e.target.closest('.p');if(g)va(g.dataset.p)});
