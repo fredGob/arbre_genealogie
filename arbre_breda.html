@@ -5,136 +5,138 @@
 <title>Arbre des Breda</title>
 <meta name="claude:search" content="Arbre généalogique interactif de la famille Breda et Facco, sur trois générations, de la Vénétie à la Haute-Garonne. On touche une personne pour lire sa fiche et passer à ses parents, son conjoint, sa fratrie ou ses enfants. Les couleurs vert, bleu et jaune indiquent le niveau de certitude.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#17101c);--ink:light-dark(#241a2b,#f3edf6);--soft:light-dark(#5d5265,#bcaec5);--top:light-dark(#4a2560,#341a45);--line:light-dark(#8b7d94,#8d7b99);--pair:light-dark(#efeaf2,#2a2031);--rule:light-dark(#ddd4e2,#433549);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17101c);--ink:light-dark(#241a2b,#f3edf6);--soft:light-dark(#5d5265,#bcaec5);--top:light-dark(#4a2560,#341a45);--line:light-dark(#8b7d94,#8d7b99);--pair:light-dark(#efeaf2,#2a2031);--rule:light-dark(#ddd4e2,#433549);--largeur-arbre:1400px;
 --vert:light-dark(#d9f0dc,#1d4527);--vertb:light-dark(#2f8a43,#5dbb72);--bleu:light-dark(#dce9fa,#1f3a5e);--bleub:light-dark(#2f6fc0,#74a9ec);--jaune:light-dark(#fff0bf,#54430f);--jauneb:light-dark(#c08a00,#e4b63a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+html,body{height:100%;height:100svh}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
 h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;line-height:1.1;margin:0}
-button,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;cursor:pointer}
-:focus-visible{outline:3px solid var(--jauneb);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-header{background:var(--top);color:#fff;padding:12px 16px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
-h1{font-size:clamp(25px,5vw,34px)}
-header select{background:#fff;color:#241a2b;border:0;padding:0 10px;font-size:16px;flex:0 1 270px}
-</style>
-<header><h1>Arbre des Breda</h1><select id="aller" aria-label="Aller à une personne"><option value="">Aller à une personne…</option></select></header>
-
-<style>
-main{position:relative;overflow:hidden}
-#vue{position:absolute;inset:0;overflow:auto;cursor:grab;display:flex}
-#vue.tire{cursor:grabbing;user-select:none}
-#arbre{flex:none;margin:auto;display:block}
+button,select{font:inherit;color:inherit;min-height:44px;border-radius:10px;cursor:pointer}
+a:focus-visible,button:focus-visible,select:focus-visible,#vue:focus-visible{outline:3px solid var(--jauneb);outline-offset:3px}
+header{background:var(--top);color:#fff;padding:12px 18px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+header .titre{display:flex;align-items:center;gap:14px;flex:1 1 420px}
+h1{font-size:clamp(25px,4vw,36px)}
+.retour{color:#fff;text-decoration:none;white-space:nowrap;font-size:14px;padding:8px 0;opacity:.9}
+.retour:hover{opacity:1;text-decoration:underline}
+header select{background:#fff;color:#241a2b;border:0;padding:0 12px;font-size:16px;flex:0 1 290px;max-width:100%}
+main{position:relative;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+#vue{position:relative;overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--bg)}
+#arbre{display:block;width:100%;height:auto;min-width:var(--largeur-arbre);margin:0 auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#vue.global{overflow:hidden;display:grid;place-items:center}
+#vue.global #arbre{width:100%;height:100%;min-width:0;margin:0}
 .p{cursor:pointer;outline:none}
-.p rect{stroke-width:1.5}.p text{text-anchor:middle;fill:var(--ink)}
+.p rect{stroke-width:1.5;transition:stroke-width 120ms ease}.p text{text-anchor:middle;fill:var(--ink);pointer-events:none}
 .p .n{font-weight:700;font-size:14px}.p .d{font-size:13px}.p .q{font-size:12px;fill:var(--soft)}
 .p:hover rect{stroke-width:2.5}.p.on rect{stroke:var(--ink);stroke-width:3.5}.p:focus-visible rect{stroke:var(--jauneb);stroke-width:4}
 .vert rect{fill:var(--vert);stroke:var(--vertb)}.bleu rect{fill:var(--bleu);stroke:var(--bleub)}.jaune rect{fill:var(--jaune);stroke:var(--jauneb)}
-.g{fill:var(--soft);font-size:12.5px}.l{fill:var(--ink);font-weight:700;font-size:13px;text-anchor:middle}
-nav{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
-nav button{background:var(--bg);border:1px solid var(--line);min-width:44px;padding:0 12px}
-</style>
-<main><div id="vue"><svg id="arbre" viewBox="0 0 1284 588" role="group" aria-label="Arbre généalogique"></svg></div>
-<nav aria-label="Zoom"><button id="moins" aria-label="Réduire">−</button><button id="tout">Tout voir</button><button id="plus" aria-label="Agrandir">+</button></nav></main>
-
-<style>
-aside{border-top:3px solid var(--top);padding:14px 16px 18px;overflow:auto;max-height:46vh;background:var(--bg)}
-aside h2{font-size:24px}
-aside p{margin:8px 0}
-aside dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;margin:10px 0}
-dt{color:var(--soft)}dd{margin:0}
-.tete{display:flex;justify-content:space-between;gap:10px;align-items:start}
-.tete button{background:none;border:1px solid var(--line);padding:0 12px}
-.cle{display:flex;gap:9px;align-items:start;margin:6px 0}
-.cle i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid;margin-top:4px}
+.couple{fill:var(--pair);stroke:var(--rule);stroke-width:1}.lien,.union{fill:none;stroke:var(--line);stroke-linecap:round;stroke-linejoin:round}.lien{stroke-width:1.6}.union{stroke-width:2}
+.g{fill:var(--soft);font-size:12.5px}.l,.m{fill:var(--soft);font-size:12.5px;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;border-top:1px solid var(--rule);background:var(--bg)}
+nav button{background:var(--pair);border:1px solid var(--line);padding:7px 14px}
+nav button:hover{background:var(--rule)}nav button[aria-pressed=true]{background:var(--top);color:#fff;border-color:var(--top)}
+.conseil{margin-left:auto;color:var(--soft);font-size:12px;text-align:right}
+aside{border-top:1px solid var(--rule);background:var(--bg);display:flex;flex-direction:column;min-height:0;height:min(38vh,360px);max-height:38vh;overflow:hidden}
+.fiche-repliee aside{height:auto;max-height:none}
+.bascule-fiche{flex:none;width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 16px;background:var(--pair);border:0;border-bottom:1px solid var(--rule);border-radius:0;text-align:left}
+.bascule-fiche:hover{background:var(--rule)}
+.libelle-volet{display:flex;flex-direction:column;align-items:flex-start;line-height:1.2;overflow:hidden}
+#titre-volet{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#action-volet{color:var(--soft);font-size:12px;margin-top:3px}.icone-volet{flex:none;font-size:24px;line-height:1}
+.contenu-fiche{flex:1;min-height:0;overflow:auto;padding:16px 18px 20px}
+.fiche-repliee .contenu-fiche{display:none}
+.contenu-fiche h2{font-size:24px;overflow-wrap:anywhere}.contenu-fiche p{margin:10px 0}.contenu-fiche dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:12px 0}
+dt{color:var(--soft)}dd{margin:0;overflow-wrap:anywhere}
+.tete{display:flex;justify-content:space-between;gap:12px;align-items:start}.tete button{flex:none;background:none;border:1px solid var(--line);padding:0 12px}
+.cle{display:flex;gap:9px;align-items:start;margin:8px 0}.cle i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid;margin-top:4px}
 .cle .vert{background:var(--vert);border-color:var(--vertb)}.cle .bleu{background:var(--bleu);border-color:var(--bleub)}.cle .jaune{background:var(--jaune);border-color:var(--jauneb)}
-.liens{border-top:1px solid var(--rule);padding-top:10px;margin-top:12px;display:grid;gap:8px}
-.rang{display:grid;grid-template-columns:80px minmax(0,1fr);gap:10px}
-.rang>span{color:var(--soft);padding-top:9px}.rang div{display:flex;flex-wrap:wrap;gap:6px}
-.liens button{background:var(--pair);border:1px solid var(--rule);padding:4px 12px;text-align:left}
-@media(min-width:860px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 370px}header{grid-column:1/-1}aside{max-height:none;border-top:0;border-left:1px solid var(--rule);padding:22px}}
+.liens{border-top:1px solid var(--rule);padding-top:12px;margin-top:14px;display:grid;gap:10px}.rang{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px}
+.rang>span{color:var(--soft);padding-top:10px}.rang div{display:flex;flex-wrap:wrap;gap:7px}.liens button{background:var(--pair);border:1px solid var(--rule);padding:5px 12px;text-align:left}
+@media(max-width:600px){header{padding:10px 12px}header .titre{flex-basis:auto;gap:10px}.retour span{display:none}.retour{font-size:24px;line-height:1;padding:4px 0}header select{flex:1 1 220px}.conseil{display:none}.rang{grid-template-columns:1fr;gap:3px}.rang>span{padding-top:0}}
+@media(min-width:860px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}body.fiche-repliee{grid-template-columns:minmax(0,1fr) 64px}header{grid-column:1/-1}main{grid-column:1;grid-row:2}aside{grid-column:2;grid-row:2;height:auto;max-height:none;border-top:0;border-left:1px solid var(--rule)}.fiche-repliee aside .libelle-volet{display:none}.fiche-repliee aside .bascule-fiche{justify-content:center;padding:12px 8px}.contenu-fiche{padding:22px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
-<aside id="fiche" aria-live="polite"></aside>
-
+</head>
+<body class="fiche-repliee">
+<header><div class="titre"><a class="retour" href="index.html" aria-label="Retour à la liste des arbres">← <span>Tous les arbres</span></a><h1>Arbre des Breda</h1></div><select id="aller" aria-label="Aller à une personne"><option value="">Aller à une personne…</option></select></header>
+<main><div id="vue" tabindex="0" aria-label="Zone de navigation dans l’arbre"><svg id="arbre" viewBox="0 0 1720 680" width="1720" height="680" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Arbre généalogique"></svg></div>
+<nav aria-label="Navigation dans l’arbre"><button id="haut" type="button">↑ Haut de l’arbre</button><button id="global" type="button" aria-pressed="false">Vue d’ensemble</button><span class="conseil">Sélectionnez une personne pour ouvrir sa fiche</span></nav></main>
+<aside id="fiche" aria-label="Fiche et légende"><button id="bascule-fiche" class="bascule-fiche" type="button" aria-expanded="false" aria-controls="contenu-fiche"><span class="libelle-volet"><span id="titre-volet">Fiche et légende</span><small id="action-volet">Ouvrir</small></span><span id="icone-volet" class="icone-volet" aria-hidden="true">+</span></button><div id="contenu-fiche" class="contenu-fiche" aria-live="polite"></div></aside>
 <script>
 {
-// n : nom dans la case · t : nom complet · f : femme · x, y, w : place · s : certitude
-// d : années · q : 3e ligne · par : parents · ep : conjoint · viv : personne vivante (nom seulement)
 const INSEE='Fichier des décès de l’INSEE. Lien de parenté indiqué par la famille.';
 const BREDA=['alexandre','femme-alexandre'],FACCO=['pere-facco','mere-facco'];
 const G=[
-{id:'alexandre',n:'Alexandre Breda (?)',x:309,y:60,s:'jaune',d:'1905 – 1995',q:'Lien à confirmer',nai:'22 juillet 1905, Rubano (Italie)',dec:'21 février 1995, Toulouse',ep:'femme-alexandre',
+{id:'alexandre',n:'Alexandre Breda (?)',x:350,y:80,w:180,s:'jaune',d:'1905 – 1995',q:'Lien à confirmer',nai:'22 juillet 1905, Rubano (Italie)',dec:'21 février 1995, Toulouse',ep:'femme-alexandre',
  vie:['Il serait le père d’Antonio et de ses frères et sœurs. Ses dates sont connues, mais le lien de parenté reste à confirmer par un acte.','Rubano est une commune voisine de Padoue, en Vénétie.'],src:'Fichier des décès de l’INSEE. Lien de parenté indiqué par la famille, à confirmer.'},
-{id:'femme-alexandre',n:'Nom inconnu',t:'Mère d’Antonio (nom inconnu)',f:1,x:475,y:60,s:'jaune',d:'Mère d’Antonio',q:'',nai:'Inconnue',dec:'Inconnu',ep:'alexandre',
+{id:'femme-alexandre',n:'Nom inconnu',t:'Mère d’Antonio (nom inconnu)',f:1,x:570,y:80,w:180,s:'jaune',d:'Mère d’Antonio',q:'',nai:'Inconnue',dec:'Inconnu',ep:'alexandre',
  vie:['On cherche encore son prénom et son nom de jeune fille. Si vous les connaissez, dites-le !'],src:'Aucune pour l’instant'},
-{id:'pere-facco',n:'M. Facco',t:'M. Facco (prénom inconnu)',x:938,y:60,s:'jaune',d:'Prénom inconnu',q:'',nai:'Inconnue',dec:'Inconnu',ep:'mere-facco',
+{id:'pere-facco',n:'M. Facco',t:'M. Facco (prénom inconnu)',x:1160,y:80,w:170,s:'jaune',d:'Prénom inconnu',q:'',nai:'Inconnue',dec:'Inconnu',ep:'mere-facco',
  vie:['Père de Marie Madeleine et de Giacinto. On cherche encore son prénom. Si vous le connaissez, dites-le !'],src:'Aucune pour l’instant'},
-{id:'mere-facco',n:'Nom inconnu',t:'Mère de Marie Madeleine (nom inconnu)',f:1,x:1104,y:60,s:'jaune',d:'Mère de M. Madeleine',q:'',nai:'Inconnue',dec:'Inconnu',ep:'pere-facco',
+{id:'mere-facco',n:'Nom inconnu',t:'Mère de Marie Madeleine (nom inconnu)',f:1,x:1380,y:80,w:170,s:'jaune',d:'Mère de M. Madeleine',q:'',nai:'Inconnue',dec:'Inconnu',ep:'pere-facco',
  vie:['On cherche encore son prénom et son nom de jeune fille. Si vous les connaissez, dites-le !'],src:'Aucune pour l’instant'},
-{id:'albert',n:'Albert Breda',x:46,y:250,w:128,s:'bleu',par:BREDA,viv:1},
-{id:'anna',n:'Anna Breda',f:1,x:186,y:250,w:128,s:'bleu',par:BREDA,viv:1},
-{id:'mario',n:'Mario Breda',x:326,y:250,w:128,s:'bleu',par:BREDA,viv:1},
-{id:'rita',n:'Rita Breda',f:1,x:466,y:250,w:128,s:'bleu',d:'1931 – 2007',q:'',nai:'13 avril 1931, Rubano (Italie)',dec:'10 février 2007, Villefranche-de-Lauragais (31)',par:BREDA,vie:[],src:INSEE},
-{id:'gilles',n:'Gilles Breda',x:606,y:250,w:128,s:'bleu',d:'1935 – 2016',q:'',nai:'24 avril 1935, Rubano (Italie)',dec:'26 mai 2016, Brax (31)',par:BREDA,vie:[],src:INSEE},
-{id:'antonio',n:'Antonio Breda',x:754,y:250,w:150,s:'bleu',d:'1933 – 2003',q:'« Tony »',nai:'9 janvier 1933, Rubano (Italie)',dec:'22 février 2003, Labastide-Saint-Sernin (31)',lv:'Rubano (Italie), puis Labastide-Saint-Sernin (31)',par:BREDA,ep:'marie-madeleine',
+{id:'albert',n:'Albert Breda',x:60,y:310,w:150,s:'bleu',par:BREDA,viv:1},
+{id:'anna',n:'Anna Breda',f:1,x:250,y:310,w:150,s:'bleu',par:BREDA,viv:1},
+{id:'mario',n:'Mario Breda',x:440,y:310,w:150,s:'bleu',par:BREDA,viv:1},
+{id:'rita',n:'Rita Breda',f:1,x:630,y:310,w:150,s:'bleu',d:'1931 – 2007',q:'',nai:'13 avril 1931, Rubano (Italie)',dec:'10 février 2007, Villefranche-de-Lauragais (31)',par:BREDA,vie:[],src:INSEE},
+{id:'gilles',n:'Gilles Breda',x:820,y:310,w:150,s:'bleu',d:'1935 – 2016',q:'',nai:'24 avril 1935, Rubano (Italie)',dec:'26 mai 2016, Brax (31)',par:BREDA,vie:[],src:INSEE},
+{id:'antonio',n:'Antonio Breda',x:1050,y:310,w:180,s:'bleu',d:'1933 – 2003',q:'« Tony »',nai:'9 janvier 1933, Rubano (Italie)',dec:'22 février 2003, Labastide-Saint-Sernin (31)',lv:'Rubano (Italie), puis Labastide-Saint-Sernin (31)',par:BREDA,ep:'marie-madeleine',
  vie:['Dans la famille, on l’appelle « Tony ».','D’après la famille, il arrive en France vers l’âge de 20 ans et devient français par la suite.'],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
-{id:'marie-madeleine',n:'Marie Madeleine Facco',f:1,x:916,y:250,w:178,s:'bleu',d:'1933 – 2012',q:'« Maria Magdalena »',nai:'22 juin 1933, Mossano (Italie)',dec:'14 septembre 2012, Saint-Jean (31)',lv:'Mossano (Italie), puis Labastide-Saint-Sernin (31)',par:FACCO,ep:'antonio',
+{id:'marie-madeleine',n:'Marie Madeleine Facco',f:1,x:1270,y:310,w:200,s:'bleu',d:'1933 – 2012',q:'« Maria Magdalena »',nai:'22 juin 1933, Mossano (Italie)',dec:'14 septembre 2012, Saint-Jean (31)',lv:'Mossano (Italie), puis Labastide-Saint-Sernin (31)',par:FACCO,ep:'antonio',
  vie:['Dans la famille, on l’appelle « Maria Magdalena ».','Mossano est un village de la province de Vicence, en Vénétie.','D’après la famille, elle arrive en France vers l’âge de 20 ans et devient française par la suite.'],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
-{id:'giacinto',n:'Giacinto Facco',x:1122,y:250,w:140,s:'bleu',d:'1922 – 2008',q:'',nai:'5 décembre 1922, Mossano (Italie)',dec:'8 août 2008, Labastide-Saint-Sernin (31)',par:FACCO,
+{id:'giacinto',n:'Giacinto Facco',x:1510,y:310,w:150,s:'bleu',d:'1922 – 2008',q:'',nai:'5 décembre 1922, Mossano (Italie)',dec:'8 août 2008, Labastide-Saint-Sernin (31)',par:FACCO,
  vie:['Né dans le même village que sa sœur Marie Madeleine, il est mort dans la commune où elle vivait.'],src:INSEE},
-{id:'claudine',n:'Claudine Breda',t:'Claudine Gaubert, née Breda',f:1,x:829,y:440,w:190,s:'bleu',par:['antonio','marie-madeleine'],viv:1}
+{id:'claudine',n:'Claudine Breda',t:'Claudine Gaubert, née Breda',f:1,x:1130,y:540,w:200,s:'bleu',par:['antonio','marie-madeleine'],viv:1}
 ];
 const SUR={vert:'Certain : acte ou document officiel lu, naissance datée',bleu:'Presque sûr : sources concordantes, acte pas encore lu ou dates incomplètes',jaune:'À confirmer : nom, dates ou lien incertains'};
-const L=1284,H=588;
-const $=i=>document.getElementById(i),qui=i=>G.find(p=>p.id===i),nom=p=>p.t||p.n;
-const vue=$('vue'),svg=$('arbre'),fiche=$('fiche');
-const couples=[[301,52,336,104],[930,52,336,104],[746,242,356,104]];
-const lieux=[[469,146,'Rubano (Italie)'],[1098,146,'Mossano (Italie)'],[924,336,'Labastide-Saint-Sernin (31)']];
-svg.innerHTML=couples.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="var(--pair)"/>`).join('')
-+`<path id="traits" fill="none" stroke="var(--line)" stroke-width="1.6" d="M469 156V196M110 250V196H829V250M250 196V250M390 196V250M530 196V250M670 196V250M1098 156V196M1005 250V196H1192V250M924 346V440"/>`
-+[44,234,424].map((y,i)=>`<text class="g" x="16" y="${y}">Génération ${i+1}</text>`).join('')
-+lieux.map(([x,y,t])=>`<text class="l" x="${x}" y="${y}">${t}</text>`).join('')
-+G.map(p=>{const w=p.w||154,c=p.x+w/2,k=p.q?0:p.d?9:16;return `<g class="p ${p.s}" data-p="${p.id}" tabindex="0" role="button" aria-label="${nom(p)}${p.d?', '+p.d:''}"><rect x="${p.x}" y="${p.y}" width="${w}" height="68" rx="9"/><text class="n" x="${c}" y="${p.y+23+k}">${p.n}</text>${p.d?`<text class="d" x="${c}" y="${p.y+41+k}">${p.d}</text>`:''}${p.q?`<text class="q" x="${c}" y="${p.y+57}">${p.q}</text>`:''}</g>`}).join('');
-$('aller').innerHTML+=[...G].reverse().map(p=>`<option value="${p.id}">${nom(p)}</option>`).join('');
 
-let z=1,choix=null;
-const ajuste=()=>Math.min((vue.clientWidth-8)/L,(vue.clientHeight-8)/H);
-const zoom=v=>{const a=z,cx=(vue.scrollLeft+vue.clientWidth/2)/a,cy=(vue.scrollTop+vue.clientHeight/2)/a;z=Math.max(.2,Math.min(2.5,v));svg.style.width=L*z+'px';svg.style.height=H*z+'px';vue.scrollTo(cx*z-vue.clientWidth/2,cy*z-vue.clientHeight/2)};
-const centre=p=>vue.scrollTo({left:(p.x+(p.w||154)/2)*z-vue.clientWidth/2,top:(p.y+34)*z-vue.clientHeight/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+const $=i=>document.getElementById(i),qui=i=>G.find(p=>p.id===i),nom=p=>p.t||p.n;
+const vue=$('vue'),svg=$('arbre'),contenu=$('contenu-fiche');
+const W=170,HC=78,largeur=p=>p.w||W,cx=p=>p.x+largeur(p)/2;
+const couples=[['alexandre','femme-alexandre'],['pere-facco','mere-facco'],['antonio','marie-madeleine']];
+const groupes=couples.map(([a,b])=>{const p=qui(a),q=qui(b);if(!p||!q)return null;const [gauche,droite]=[p,q].sort((u,v)=>u.x-v.x);const x=Math.min(p.x,q.x)-16,y=Math.min(p.y,q.y)-16,right=Math.max(p.x+largeur(p),q.x+largeur(q))+16,bottom=Math.max(p.y,q.y)+HC+16;return{p:gauche,q:droite,x,y,w:right-x,h:bottom-y}}).filter(Boolean);
+const fonds=groupes.map(c=>`<rect class="couple" x="${c.x}" y="${c.y}" width="${c.w}" height="${c.h}" rx="16"/>`).join('');
+const unions=groupes.map(c=>`<path class="union" d="M${c.p.x+largeur(c.p)} ${c.p.y+HC/2}H${c.q.x}"/>`).join('');
+const familles=new Map();
+G.forEach(p=>{if(!p.par?.length)return;const cle=[...p.par].sort().join('|');if(!familles.has(cle))familles.set(cle,[]);familles.get(cle).push(p)});
+const traits=[...familles.entries()].map(([cle,enfants])=>{const parents=cle.split('|').map(qui).filter(Boolean);if(!parents.length)return'';const yParent=Math.max(...parents.map(p=>p.y+HC)),yEnfant=Math.min(...enfants.map(p=>p.y)),yMilieu=(yParent+yEnfant)/2,xParent=parents.reduce((s,p)=>s+cx(p),0)/parents.length;let d=`M${xParent} ${yParent}V${yMilieu}`;enfants.forEach(p=>{d+=`M${xParent} ${yMilieu}H${cx(p)}V${p.y}`});return`<path class="lien" d="${d}"/>`}).join('');
+const notes=[['alexandre','Rubano (Italie)'],['pere-facco','Mossano (Italie)'],['antonio','Labastide-Saint-Sernin (31)']].map(([id,texte])=>{const p=qui(id);return`<text class="l" x="${cx(p)}" y="${p.y+HC+30}">${texte}</text>`}).join('');
+const generations=[...new Set(G.map(p=>p.y))].sort((a,b)=>a-b);
+const reperes=generations.map((y,i)=>`<text class="g" x="18" y="${y-24}">Génération ${i+1}</text>`).join('');
+const cartes=G.map(p=>{const w=largeur(p),c=cx(p),k=p.q?0:p.d?9:16;return`<g class="p ${p.s}" data-p="${p.id}" tabindex="0" role="button" aria-label="${nom(p)}${p.d?', '+p.d:''}"><rect x="${p.x}" y="${p.y}" width="${w}" height="${HC}" rx="11"/><text class="n" x="${c}" y="${p.y+25+k}">${p.n}</text>${p.d?`<text class="d" x="${c}" y="${p.y+45+k}">${p.d}</text>`:''}${p.q?`<text class="q" x="${c}" y="${p.y+64}">${p.q}</text>`:''}</g>`}).join('');
+svg.innerHTML=fonds+traits+unions+reperes+notes+cartes;
+$('aller').innerHTML+=[...G].sort((a,b)=>nom(a).localeCompare(nom(b),'fr')).map(p=>`<option value="${p.id}">${nom(p)}</option>`).join('');
+let choix=null,ficheRepliee=!matchMedia('(min-width:860px)').matches;
+const comportement=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+function appliqueFiche(){document.body.classList.toggle('fiche-repliee',ficheRepliee);const b=$('bascule-fiche');b.setAttribute('aria-expanded',String(!ficheRepliee));b.setAttribute('aria-label',ficheRepliee?'Ouvrir la fiche':'Réduire la fiche');$('titre-volet').textContent=choix?nom(choix):'Fiche et légende';$('action-volet').textContent=ficheRepliee?'Ouvrir':'Réduire';$('icone-volet').textContent=ficheRepliee?'+':'−'}
+function centre(p){const e=svg.querySelector(`[data-p="${p.id}"]`);if(!e)return;const r=e.getBoundingClientRect(),v=vue.getBoundingClientRect();vue.scrollTo({left:vue.scrollLeft+r.left-v.left-(v.clientWidth-r.width)/2,top:vue.scrollTop+r.top-v.top-(v.clientHeight-r.height)/2,behavior:comportement()})}
 const cle=s=>`<div class="cle"><i class="${s}"></i><span>${SUR[s]}</span></div>`;
-const rang=(t,l)=>l.length?`<div class="rang"><span>${t}</span><div>${l.map(p=>`<button data-p="${p.id}">${nom(p)}</button>`).join('')}</div></div>`:'';
+const rang=(t,l)=>l.length?`<div class="rang"><span>${t}</span><div>${l.map(p=>`<button type="button" data-p="${p.id}">${nom(p)}</button>`).join('')}</div></div>`:'';
 function montre(id){
  const p=qui(id);choix=p||null;
  svg.querySelectorAll('.p').forEach(e=>e.classList.toggle('on',e.dataset.p===id));
  $('aller').value=p?id:'';
- if(!p){fiche.innerHTML=`<h2>De la Vénétie à Toulouse</h2><p>Touchez une personne pour lire sa fiche. Faites glisser l’arbre pour vous déplacer.</p>${cle('vert')}${cle('bleu')}${cle('jaune')}`;return}
- const e=p.f?'e':'',pere=(p.par||[]).map(qui),enf=G.filter(q=>q.par?.includes(id)),fra=p.par?G.filter(q=>q!==p&&q.par&&q.par.join()===p.par.join()):[];
+ if(!p){contenu.innerHTML=`<h2>De la Vénétie à Toulouse</h2><p>Sélectionnez une personne pour lire sa fiche. Faites défiler l’arbre pour l’explorer.</p>${cle('vert')}${cle('bleu')}${cle('jaune')}`;appliqueFiche();return}
+ const pere=(p.par||[]).map(qui).filter(Boolean),enf=G.filter(q=>q.par?.includes(id)),fra=p.par?G.filter(q=>q!==p&&q.par&&q.par.join()===p.par.join()):[];
  const l=p.viv?[]:[['Naissance',p.nai],['Décès',p.dec],['Métier',p.met],['Mariage',p.mar],['Lieux de vie',p.lv]].filter(r=>r[1]);
- const vie=p.viv?['Pour respecter sa vie privée, seul son nom figure dans cet arbre.']:p.vie;
- fiche.innerHTML=`<div class="tete"><h2>${nom(p)}</h2><button id="ferme">Fermer</button></div>${l.length?`<dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:''}${vie.map(t=>`<p>${t}</p>`).join('')}<div class="liens">${rang('Parents',pere)}${rang('Conjoint'+(p.ep&&qui(p.ep).f?'e':''),p.ep?[qui(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':enf[0]?.f?'Fille':'Fils',enf)}</div><div class="liens">${cle(p.s)}<div>Sources : ${p.viv?'famille':p.src}</div></div>`;
- fiche.scrollTop=0;requestAnimationFrame(()=>centre(p));
+ const vie=p.viv?['Pour respecter sa vie privée, seul son nom figure dans cet arbre.']:(p.vie||[]);
+ contenu.innerHTML=`<div class="tete"><h2>${nom(p)}</h2><button id="ferme" type="button">Fermer</button></div>${l.length?`<dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:''}${vie.map(t=>`<p>${t}</p>`).join('')}<div class="liens">${rang('Parents',pere)}${rang('Conjoint'+(p.ep&&qui(p.ep)&&qui(p.ep).f?'e':''),p.ep?[qui(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':enf[0]?.f?'Fille':'Fils',enf)}</div><div class="liens">${cle(p.s)}<div>Sources : ${p.viv?'famille':p.src}</div></div>`;
+ contenu.scrollTop=0;ficheRepliee=false;appliqueFiche();requestAnimationFrame(()=>centre(p));
 }
 const va=id=>{try{if(location.hash.slice(1)!==id)history.replaceState(null,'','#'+id)}catch{}montre(id)};
-let bouge=false,dep=null;
-vue.addEventListener('pointerdown',e=>{bouge=false;if(e.pointerType==='mouse'&&e.button===0)dep=[e.clientX,e.clientY,vue.scrollLeft,vue.scrollTop]});
-addEventListener('pointermove',e=>{if(!dep)return;const a=e.clientX-dep[0],b=e.clientY-dep[1];if(Math.hypot(a,b)>5){bouge=true;vue.classList.add('tire')}if(bouge)vue.scrollTo(dep[2]-a,dep[3]-b)});
-addEventListener('pointerup',()=>{dep=null;vue.classList.remove('tire')});
-svg.addEventListener('click',e=>{const g=e.target.closest('.p');if(g&&!bouge)va(g.dataset.p)});
+svg.addEventListener('click',e=>{const g=e.target.closest('.p');if(g)va(g.dataset.p)});
 svg.addEventListener('keydown',e=>{const g=e.target.closest('.p');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();va(g.dataset.p)}});
-fiche.addEventListener('click',e=>{const b=e.target.closest('button');if(b)va(b.dataset.p||'')});
-$('aller').addEventListener('change',e=>va(e.target.value));
-$('plus').onclick=()=>zoom(z*1.25);$('moins').onclick=()=>zoom(z/1.25);$('tout').onclick=()=>zoom(ajuste());
+contenu.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='ferme'){ficheRepliee=true;va('')}else if(b.dataset.p)va(b.dataset.p)});
+$('bascule-fiche').addEventListener('click',()=>{ficheRepliee=!ficheRepliee;appliqueFiche()});
+$('aller').addEventListener('change',e=>{if(!e.target.value)ficheRepliee=true;va(e.target.value)});
+$('haut').addEventListener('click',()=>vue.scrollTo({top:0,left:0,behavior:comportement()}));
+$('global').addEventListener('click',()=>{const globale=vue.classList.toggle('global');$('global').setAttribute('aria-pressed',String(globale));$('global').textContent=globale?'Lecture confortable':'Vue d’ensemble';requestAnimationFrame(()=>{if(choix)centre(choix);else vue.scrollTo({top:0,left:0})})});
 addEventListener('hashchange',()=>montre(location.hash.slice(1)));
+const grandEcran=matchMedia('(min-width:860px)');grandEcran.addEventListener?.('change',e=>{ficheRepliee=!e.matches;appliqueFiche()});
 montre('');
-zoom(vue.clientWidth<800?1:Math.max(1,Math.min(1.35,ajuste())));
-const h=qui(location.hash.slice(1));
-if(h)montre(h.id);else vue.scrollTo(924*z-vue.clientWidth/2,99999);
+const h=qui(location.hash.slice(1));if(h)montre(h.id);else requestAnimationFrame(()=>vue.scrollTo({top:0,left:0}));
 }
 </script>
 </body>
