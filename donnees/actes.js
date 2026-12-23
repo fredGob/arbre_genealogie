@@ -11,7 +11,7 @@ var ACTES={
 "catherine-lanies":[["Mariage de Marthe, Moissac 1877 (vues 26 et 27)", "https://viewer-recherche.archives82.fr/series/002_etat_civil_ec/6e/112/112_087_08_6e112"]],
 "guillaume-sudre":[["Mariage, Baziège 1887", "https://archives.haute-garonne.fr/ark:/44805/vtabde9227ae60c4b72/daogrp/0/186"], ["Fiche militaire, classe 1885", "https://archives.haute-garonne.fr/ark:/44805/vta5fa0070b7a6a36da"]],
 "madeleine-algans":[["Mariage, Baziège 1887", "https://archives.haute-garonne.fr/ark:/44805/vtabde9227ae60c4b72/daogrp/0/186"]],
-"joseph-pierre-gaubert":[["Fiche militaire, classe 1904", "https://recherche.archives82.fr/matricules/show/FRAD082_01R2%20125_0025987"]],
+"joseph-pierre-gaubert":[["Fiche militaire, classe 1904", "https://recherche.archives82.fr/matricules/show/FRAD082_01R2%20125_0025987"], ["Journal du 259e régiment, juin 1915 (images 15 et 16)", "https://www.memoiredeshommes.defense.gouv.fr/conflits-et-operations-2/premiere-guerre-mondiale/journaux-des-unites-engagees-dans-la-premiere-guerre-mondiale/recherche-dans-les-jmo-de-larmee-de-terre?detail=45869"]],
 "antonin-guy":[["Naissance, Auzielle 1906", "https://archives.haute-garonne.fr/ark:/44805/vta048c68b6dcedf989/daogrp/0/40"]],
 "josephine-pujol":[["Naissance, Launaguet 1905", "https://archives.haute-garonne.fr/ark:/44805/vtaa9bfd61ceb402557/daogrp/0/28"]],
 "germain-guy":[["Naissance, Auzielle 1877", "https://archives.haute-garonne.fr/ark:/44805/vta21a83961c1c40850/daogrp/0/57"], ["Mariage, Auzielle 1905", "https://archives.haute-garonne.fr/ark:/44805/vta048c68b6dcedf989/daogrp/0/29"], ["Fiche militaire, classe 1897", "https://archives.haute-garonne.fr/ark:/44805/vtaa3cba9090fd712d8"]],
