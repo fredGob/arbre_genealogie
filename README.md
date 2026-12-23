@@ -2,7 +2,7 @@
 
 Site statique des familles Gaubert et Breda. Ouvrir `index.html`.
 
-- `explorer.html` : arbre centré, éventail, carte des événements, curseur des années.
+- `explorer.html` : arbre à déplier, éventail, carte des événements, curseur des années.
 - `arbre_gaubert.html`, `arbre_breda.html` : première version des arbres.
 - `donnees/gaubert.js`, `donnees/breda.js` : les fiches, lues par toutes les pages.
 - `donnees/lieux.js` : coordonnées des communes.

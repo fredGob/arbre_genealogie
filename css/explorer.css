@@ -40,10 +40,12 @@ main{min-width:0;min-height:0;display:flex;flex-direction:column}
 .zone{flex:1;min-height:0;position:relative;overflow:hidden}
 body:not([data-vue=arbre]) #zone-arbre,body:not([data-vue=eventail]) #zone-eventail,body:not([data-vue=carte],[data-vue=annee]) #zone-carte,body:not([data-vue=annee]) #frise,body:not([data-vue=carte],[data-vue=annee]) #types,body[data-vue=carte] #fil,body[data-vue=annee] #fil{display:none}
 
-/* arbre centré */
-#zone-arbre{overflow:auto}
-#toile{position:relative;margin:0 auto}
-#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+/* arbre à déplier */
+#zone-arbre{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#zone-arbre:active{cursor:grabbing}
+#toile{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+#toile.anime{transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+#traits{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
 #traits path{fill:none;stroke:var(--line);stroke-width:1.6}
 #traits text{fill:var(--soft);font-size:12px;text-anchor:middle;stroke:var(--bg);stroke-width:6px;paint-order:stroke;stroke-linejoin:round}
 #traits{animation:apparait .45s ease both}
@@ -52,14 +54,18 @@ body:not([data-vue=arbre]) #zone-arbre,body:not([data-vue=eventail]) #zone-event
 .carte-p.nouveau{opacity:0}
 .carte-p strong{font-size:14px;overflow-wrap:anywhere}
 .carte-p small{font-size:12px;margin-top:2px}
-.carte-p.centre{border-width:3px;border-color:var(--ink)!important}
+.carte-p.a-pli{padding-top:14px}
 .carte-p.centre strong{font:600 19px/1.15 var(--serif)}
+.carte-p.on{border-width:3px;border-color:var(--ink)!important}
 .carte-p.puce{flex-direction:row;gap:6px;justify-content:flex-start;text-align:left}
 .carte-p.puce strong{font-size:13px;font-weight:600}
 .carte-p:hover{box-shadow:0 0 0 2px var(--line)}
 .vert{background:var(--vert);border-color:var(--vertb)}.bleu{background:var(--bleu);border-color:var(--bleub)}.jaune{background:var(--jaune);border-color:var(--jauneb)}
-.plus-haut{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--top);color:#fff;border-radius:9px;font-size:11px;line-height:18px;padding:0 8px;white-space:nowrap}
-.etiquette{position:absolute;color:var(--soft);font-size:12px;white-space:nowrap}
+.pli{position:absolute;left:0;top:0;width:44px;height:28px;padding:0;border:2px solid var(--bg);border-radius:14px;background:var(--top);color:#fff;font-size:14px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.pli::after{content:'';position:absolute;inset:-8px}
+.pli:hover{background:var(--actif)}
+.pli.nouveau{opacity:0}
+#depart{position:absolute;left:12px;top:12px;z-index:5;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 
 /* éventail */
 #eventail{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
@@ -72,7 +78,8 @@ body:not([data-vue=arbre]) #zone-arbre,body:not([data-vue=eventail]) #zone-event
 #eventail .vide text{fill:var(--soft);font-size:14px}
 #eventail .sect:hover path{filter:brightness(.94)}
 #eventail .sect.on path,#eventail .sect:focus-visible path{stroke:var(--ink);stroke-width:3}
-.zoom,.outils-carte{position:absolute;right:12px;top:12px;display:flex;gap:6px;z-index:500}
+.zoom,.outils-carte{position:absolute;right:12px;top:12px;cursor:auto;display:flex;gap:6px;z-index:500}
+.zoom{top:auto;bottom:12px}
 .zoom button,.outils-carte button,#hors-vue{min-height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .zoom button:hover,.outils-carte button:hover,#hors-vue:hover{background:var(--pair)}
 .outils-carte button[aria-pressed=true]{background:var(--top);color:#fff}
@@ -149,7 +156,7 @@ aside{border-left:0;border-top:1px solid var(--rule);max-height:52svh}
 #signe{font-size:22px}
 aside.ferme #contenu{display:none}
 #contenu{padding:14px 16px 22px}
-.carte-p{padding:3px 4px}.carte-p strong,.carte-p.puce strong{font-size:12.5px;line-height:1.15}.carte-p.centre strong{font-size:17px}.carte-p small{font-size:11.5px}
+.carte-p{padding:3px 4px}.carte-p.a-pli{padding-top:14px}.carte-p strong,.carte-p.puce strong{font-size:12.5px;line-height:1.15}.carte-p.centre strong{font-size:17px}.carte-p small{font-size:11.5px}
 #frise{flex-wrap:wrap;padding:8px 10px 4px;justify-content:center}.piste{flex:1 0 100%;margin-left:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
