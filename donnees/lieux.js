@@ -7,6 +7,8 @@ var LIEUX={
 'Montesquieu':{c:[44.1852,1.079],dep:'Tarn-et-Garonne'},
 'Miramont-de-Quercy':{c:[44.2306,1.0649],dep:'Tarn-et-Garonne'},
 'Moissac':{c:[44.1048,1.0852],dep:'Tarn-et-Garonne'},
+'Boudou':{c:[44.1041,1.0161],dep:'Tarn-et-Garonne'},
+'Castelsarrasin':{c:[44.0402,1.1069],dep:'Tarn-et-Garonne'},
 'Les Paroches':{c:[48.9101,5.514],dep:'Meuse'},
 'Montgiscard':{c:[43.4581,1.5737],dep:'Haute-Garonne'},
 'Baziège':{c:[43.4536,1.6127],dep:'Haute-Garonne'},
