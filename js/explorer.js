@@ -12,6 +12,13 @@ const surCarte=()=>etat.vue==='carte'||etat.vue==='annee';
 const mobile=matchMedia('(max-width:820px)');
 const pluriel=(n,s,p=s+'s')=>`${n} ${n>1?p:s}`;
 const famille=f=>etat.b==='tous'||f===etat.b;
+let preuves=false,bilan=false; // mode « Preuves » et sa liste dans le volet
+const externe=([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}<span aria-hidden="true"> ↗</span></a>`;
+// Faits de l'époque, seulement les années où la personne vivait de façon certaine
+function contexte(p){
+ if(p.viv||p.debut==null)return[];
+ return CONTEXTE.map(c=>({c,x:E.position(p,c.a)})).filter(({c,x})=>x?.certain&&(!c.dep||LIEUX[x.lieu]?.dep===c.dep)&&(!c.pays||p.fam!=='breda'||c.a>=1950)&&(!c.f||(p.f&&x.age>=21)));
+}
 
 /* ---------- adresse : chaque vue a son lien, et le bouton retour marche ---------- */
 function lis(){
@@ -53,7 +60,18 @@ function fiche(p){
  ${vie.map(t=>`<p>${t}</p>`).join('')}
  <div class="proches">${rang('Parents',par)}${rang(p.ep&&g(p.ep).f?'Conjointe':'Conjoint',p.ep?[g(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':enf[0]?.f?'Fille':'Fils',enf)}</div>
  ${fil.length?`<h3>Parcours</h3><ul class="parcours">${fil.map(e=>`<li>${Carte.icone(e.type)}<div>${e.lieu||'Lieu non précisé'}${e.doute?' (à vérifier)':''}<small>${e.date} · ${libelle(e)}</small></div></li>`).join('')}</ul>`:''}
- <div class="source" style="margin-top:20px"><i class="${p.s}"></i><span>${SUR[p.s]}</span></div><p class="doux">Sources : ${p.viv?'famille':p.src}</p>`;
+ ${epoque(p)}
+ <div class="source" style="margin-top:20px"><i class="${p.s}"></i><span>${SUR[p.s]}</span></div><p class="doux">Sources : ${p.viv?'famille':p.src}</p>${ACTES[p.id]&&!p.viv?`<h3>Voir les actes</h3><ul class="actes">${ACTES[p.id].map(a=>`<li>${externe(a)}</li>`).join('')}</ul>`:''}`;
+}
+function epoque(p){
+ const l=contexte(p);if(!l.length)return'';
+ return`<h3>Au même moment</h3><p class="doux">Ce qui se passait autour, sans preuve qu’${p.f?'elle':'il'} y ait pris part.</p><ul class="parcours epoque">${l.map(({c,x})=>`<li><b>${c.a}</b><div>${c.t}<small>${x.age?`${p.f?'Elle':'Il'} a ${x.ageApprox?'environ ':''}${pluriel(x.age,'an')} · `:''}${externe(c.s)}</small></div></li>`).join('')}</ul>`;
+}
+// Bilan des preuves : ce qui reste à confirmer, le plus incertain d'abord
+function listePreuves(){
+ const l=[...gens.values()].filter(p=>famille(p.fam)&&!p.viv),n=s=>l.filter(p=>p.s===s);
+ const bloc=(s,t)=>n(s).length?`<h3>${t}<span>${n(s).length}</span></h3><ul class="liste">${n(s).map(p=>`<li><button type="button" data-p="${p.id}"><span class="corps">${nom(p)}<small>${p.src}</small></span></button></li>`).join('')}</ul>`:'';
+ return`<h2>${n('vert').length} personnes prouvées sur ${l.length}</h2><p>Case pleine : un acte ou un document officiel a été lu. Contour : presque sûr. Pointillés : à confirmer.</p>${bloc('jaune','À confirmer')}${bloc('bleu','Presque sûr')}`;
 }
 const visibles=()=>localises.filter(e=>actifs.has(e.type)&&famille(gens.get(e.qui[0]).fam));
 function listeCommunes(){
@@ -83,7 +101,8 @@ function listeAnnee(){
  const ligne=(o,lieu)=>{const{p,x}=o,age=x.age==null?'':x.age===0?'né'+(p.f?'e':'')+' cette année':`${x.ageApprox?'environ ':''}${pluriel(x.age,'an')}`;
   return`<li><button type="button" data-p="${p.id}"><span class="corps${x.lieu&&x.ecart>15&&!x.encadre?' pale':''}">${nom(p)}<small>${lieu&&x.lieu?x.lieu+' · ':''}${indice(p,x,an)}</small></span><span class="nb">${age}</span></button></li>`};
  const groupes=[...m].sort((a,b)=>(b[0]===etat.lieu)-(a[0]===etat.lieu)||b[1].length-a[1].length);
- return`<h2>En ${an}</h2><p>${ici.length?`${pluriel(ici.length,'personne')} dans ${pluriel(m.size,'commune')}.`:'Personne n’est situé cette année-là.'} <span class="doux">Chacun reste à son dernier lieu connu ; sa chaleur baisse quand l’information vieillit.</span></p>
+ const faits=CONTEXTE.filter(c=>c.a===an);
+ return`<h2>En ${an}</h2>${faits.map(c=>`<p class="fait">${c.t} <small>${externe(c.s)}</small></p>`).join('')}<p>${ici.length?`${pluriel(ici.length,'personne')} dans ${pluriel(m.size,'commune')}.`:'Personne n’est situé cette année-là.'} <span class="doux">Chacun reste à son dernier lieu connu ; sa chaleur baisse quand l’information vieillit.</span></p>
  ${groupes.map(([k,x])=>`<h3>${k}<span>${x.length}</span></h3><ul class="liste">${x.map(o=>ligne(o)).join('')}</ul>`).join('')}
  ${sans.length?`<h3>Lieu inconnu<span>${sans.length}</span></h3><ul class="liste">${sans.map(o=>ligne(o)).join('')}</ul>`:''}
  ${peut.length?`<h3>Peut-être encore en vie<span>${peut.length}</span></h3><p class="doux">Date de décès inconnue : non placés sur la carte.</p><ul class="liste">${peut.map(o=>ligne(o,true)).join('')}</ul>`:''}`;
@@ -131,9 +150,10 @@ function rends(avant){
 }
 function volet(avant){
  const p=etat.p&&gens.get(etat.p),c=$('contenu');
- c.innerHTML=p?fiche(p):etat.vue==='annee'?listeAnnee():etat.lieu?detailCommune(etat.lieu):listeCommunes();
- $('titre-volet').textContent=p?nom(p):etat.vue==='annee'?`En ${etat.an} : ${pluriel(situe(etat.an).filter(o=>o.x.certain&&o.x.lieu).length,'personne située','personnes situées')}`:etat.lieu||'Communes';
- if(!avant||avant.p!==etat.p||avant.vue!==etat.vue||avant.lieu!==etat.lieu)c.scrollTop=0;
+ if(avant&&avant.p!==etat.p)bilan=false;
+ c.innerHTML=bilan&&!surCarte()?listePreuves():p?fiche(p):etat.vue==='annee'?listeAnnee():etat.lieu?detailCommune(etat.lieu):listeCommunes();
+ $('titre-volet').textContent=bilan&&!surCarte()?'Preuves : ce qui reste à vérifier':p?nom(p):etat.vue==='annee'?`En ${etat.an} : ${pluriel(situe(etat.an).filter(o=>o.x.certain&&o.x.lieu).length,'personne située','personnes situées')}`:etat.lieu||'Communes';
+ if(bilan||!avant||avant.p!==etat.p||avant.vue!==etat.vue||avant.lieu!==etat.lieu)c.scrollTop=0;
 }
 function ouvre(oui){$('volet').classList.toggle('ferme',!oui);$('bascule').setAttribute('aria-expanded',String(oui));$('signe').textContent=oui?'−':'+'}
 $('bascule').addEventListener('click',()=>ouvre($('volet').classList.contains('ferme')));
@@ -152,6 +172,7 @@ const annee=a=>va({an:Math.min(MAX,Math.max(MIN,a)),p:null,parcours:false},true)
 
 /* ---------- liaisons ---------- */
 const choisir=id=>{
+ if(bilan){bilan=false;if(id===etat.p)rends({...etat})}
  // sur téléphone, un second clic sur la même personne ouvre sa fiche
  if(id===etat.p)return ouvre(true);
  va({p:id});
@@ -161,11 +182,12 @@ Carte.init(LIEUX,l=>{lecture(false);va({lieu:l,p:null,parcours:false});if(mobile
 $('vues').addEventListener('click',e=>{const v=e.target.dataset.vue;if(!v||v===etat.vue)return;lecture(false);
  const versCarte=v==='carte'||v==='annee';va({vue:v,lieu:null,parcours:false,...(versCarte?{p:null}:{}),...(versCarte&&!surCarte()?{b:'tous'}:{})})});
 $('branches').addEventListener('click',e=>{const b=e.target.dataset.b;if(b)va({b,lieu:null,parcours:false,p:surCarte()?null:FAMILLES[b].racine})});
+$('preuves').addEventListener('click',()=>{preuves=bilan=!preuves;document.body.classList.toggle('preuves',preuves);$('preuves').setAttribute('aria-pressed',String(preuves));volet({...etat})});
 $('depart').addEventListener('click',()=>{const r=FAMILLES[etat.b].racine;va({c:r,p:r})});
 $('fil').addEventListener('click',e=>{if(e.target.dataset.p)va({p:e.target.dataset.p})});
 $('types').addEventListener('click',e=>{const t=e.target.closest('[data-type]')?.dataset.type;if(!t)return;actifs.has(t)?actifs.delete(t):actifs.add(t);rends({...etat})});
 $('contenu').addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;bilan=false;
  if(d.p){lecture(false);va({p:d.p})}
  else if(d.lieu)va({lieu:d.lieu,p:null});
  else if(d.action==='arbre')va({vue:'arbre',parcours:false});

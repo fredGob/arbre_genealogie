@@ -6,6 +6,8 @@ Site statique des familles Gaubert et Breda. Ouvrir `index.html`.
 - `arbre_gaubert.html`, `arbre_breda.html` : première version des arbres.
 - `donnees/gaubert.js`, `donnees/breda.js` : les fiches, lues par toutes les pages.
 - `donnees/lieux.js` : coordonnées des communes.
+- `donnees/actes.js` : liens vers les actes lus, affichés dans les fiches.
+- `donnees/contexte.js` : repères d'époque, chacun avec sa source.
 
 ## Ajouter une information
 
