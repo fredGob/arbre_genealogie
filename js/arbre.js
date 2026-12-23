@@ -1,81 +1,152 @@
-// Arbre centré sur une personne, et éventail des ancêtres.
+// Arbre à déplier et éventail des ancêtres. Un clic choisit une personne sans changer de vue.
 var Arbre=(()=>{
 const $=i=>document.getElementById(i),annee=e=>(e?.match(/\d{4}/)||[])[0];
 let gens,choisir;
-const init=(g,f)=>{gens=g;choisir=f;prepareEventail()};
+const init=(g,f)=>{gens=g;choisir=f;prepareArbre();prepareEventail()};
 const parents=p=>p.par.map(i=>gens.get(i)).filter(Boolean);
 const compteAncetres=p=>{const vus=new Set(),va=q=>parents(q).forEach(x=>{vus.add(x.id);va(x)});va(p);return vus.size};
 const fratrie=p=>p.par.length?gens.get(p.par[0]).enfants.filter(i=>i!==p.id).map(i=>gens.get(i)):[];
 const infos=p=>Evenements.nom(p)+(p.d?', '+p.d:'');
 
-/* ---------- vue centrée ---------- */
-function calcule(p,W,H){
+/* ---------- déplacement et zoom, communs aux deux vues ---------- */
+function manipule(el,glisse,zoom){
+ const pts=new Map();let bouge=0,pince=0;
+ el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.clientX,e.clientY)},{passive:false});
+ el.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)bouge=0;pince=0});
+ addEventListener('pointermove',e=>{
+  const o=pts.get(e.pointerId);if(!o)return;
+  pts.set(e.pointerId,[e.clientX,e.clientY]);bouge+=Math.hypot(e.clientX-o[0],e.clientY-o[1]);
+  if(bouge<6)return;
+  if(pts.size===1)glisse(e.clientX-o[0],e.clientY-o[1]);
+  else{const[p,q]=[...pts.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pince)zoom(d/pince,(p[0]+q[0])/2,(p[1]+q[1])/2);pince=d}
+ });
+ for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);pince=0});
+ el.addEventListener('click',e=>{if(bouge>=6){e.stopPropagation();e.preventDefault()}bouge=0},true); // un glissement n'est pas un clic
+}
+
+/* ---------- arbre à déplier ---------- */
+// centre : personne au pied de l'arbre ; ouverts : personnes dont les parents sont affichés
+let centre=null,ouverts=new Set(),places=new Map(),cam={x:0,y:0,s:1},boite=null;
+const zone=$('zone-arbre'),toile=$('toile');
+function calcule(p,W){
  const petit=W<620,g=petit?8:14;
- const cw=petit?Math.max(82,Math.floor((W-16-3*g)/4)):148,ch=petit?84:72,rang=ch+(petit?44:50);
- const fw=petit?116:196,fh=petit?100:98,sw=petit?Math.min(108,(W-18-fw)/2-g*2.6):148,sh=petit?48:36;
+ const cw=petit?Math.max(82,Math.floor((W-16-3*g)/4)):148,ch=petit?94:76,ecart=petit?54:60,rang=ch+ecart;
+ const fw=petit?116:196,fh=petit?106:98,sw=petit?Math.min(108,(W-18-fw)/2-g*2.6):148,sh=petit?48:36;
  const freres=fratrie(p),conjoint=p.ep&&gens.get(p.ep),enfants=p.enfants.map(i=>gens.get(i));
- const largeur=(q,n)=>{const ps=n?parents(q):[];return ps.length?Math.max(cw,ps.reduce((s,x)=>s+largeur(x,n-1)+g,-g)):cw};
- const hCentre=Math.max(fh,freres.length?freres.length*(sh+6)-6+20:0);
- const parLigne=Math.max(1,Math.floor((W-16+g)/(cw+g))),lignesEnf=Math.ceil(enfants.length/parLigne);
- let n=4;while(n>2&&(largeur(p,n)>W-24||n*rang+hCentre+(lignesEnf?lignesEnf*(ch+g)+50:0)+40>H))n--;
+ const largeur=q=>{const ps=ouverts.has(q.id)?parents(q):[];return ps.length?Math.max(cw,ps.reduce((s,x)=>s+largeur(x)+g,-g)):cw};
  const noeuds=[],traits=[],textes=[];
- let haut=0;
- const place=(q,x,y,w,h,classe,reste)=>{noeuds.push({p:q,x:x-w/2,y,w,h,classe,reste});return{x,y,w,h}};
- const monte=(q,x,bas,k)=>{ // q est déjà placé, son bord haut est à « bas »
-  const ps=parents(q);if(!ps.length||!k)return;
-  const y=bas-rang,ls=ps.map(r=>largeur(r,k-1));let cx=x-(ls.reduce((a,b)=>a+b+g,-g))/2;haut=Math.min(haut,y);
-  const xs=ps.map((r,i)=>{const c=cx+ls[i]/2;cx+=ls[i]+g;place(r,c,y,cw,ch,'',k===1?compteAncetres(r):0);monte(r,c,y,k-1);return c});
-  const m=(y+ch+bas)/2;
+ const place=(q,x,y,w,h,classe,pli)=>noeuds.push({p:q,x:x-w/2,y,w,h,classe,pli:pli&&q.par.length>0});
+ const monte=(q,x,bas)=>{
+  const ps=parents(q);if(!ps.length||!ouverts.has(q.id))return;
+  const y=bas-rang,ls=ps.map(largeur);let cx=x-ls.reduce((a,b)=>a+b+g,-g)/2;
+  const xs=ps.map((r,i)=>{const c=cx+ls[i]/2;cx+=ls[i]+g;place(r,c,y,cw,ch,'',true);monte(r,c,y);return c});
+  const m=y+ch+ecart*.38;
   traits.push(xs.map(c=>`M${c} ${y+ch}V${m}H${x}`).join('')+`V${bas}`);
   const mar=ps.length===2&&ps[0].mar&&ps[0].mar===ps[1].mar&&annee(ps[0].mar);if(mar)textes.push([x,m+4,(petit?'':'mariés en ')+mar]);
  };
- place(p,0,0,fw,fh,'centre',0);monte(p,0,0,n);
+ place(p,0,0,fw,fh,'centre',true);monte(p,0,0);
+ let bas=fh;
  if(freres.length){
   const x=-fw/2-g*1.4-sw/2;
   textes.push([x,11,freres.length>1?'Frères et sœurs':freres[0].f?'Sœur':'Frère']);
-  freres.forEach((f,i)=>place(f,x,20+i*(sh+6),sw,sh,'puce',0));
+  freres.forEach((f,i)=>place(f,x,20+i*(sh+6),sw,sh,'puce'));
+  bas=Math.max(bas,14+freres.length*(sh+6));
  }
  let xe=0;
  if(conjoint){
-  const x=fw/2+g*2.6+sw/2;place(conjoint,x,(fh-ch)/2,sw,ch,'',compteAncetres(conjoint));
+  const x=fw/2+g*2.6+sw/2;place(conjoint,x,(fh-ch)/2,sw,ch,'');
   traits.push(`M${fw/2} ${fh/2}H${x-sw/2}`);xe=fw/2+g*1.3;
   const mar=conjoint.mar===p.mar&&annee(p.mar);if(mar)textes.push([x,(fh+ch)/2+16,'mariés en '+mar]);
  }
- let bas=hCentre;
  if(enfants.length){
-  const y0=hCentre+50,m=hCentre+26;
-  for(let l=0;l<lignesEnf;l++){
+  const parLigne=Math.max(1,Math.floor((Math.min(W,1000)-16+g)/(cw+g))),y0=bas+50,m=bas+26;
+  for(let l=0;l*parLigne<enfants.length;l++){
    const rg=enfants.slice(l*parLigne,(l+1)*parLigne),tot=rg.length*(cw+g)-g,lim=Math.max(0,(W-16-tot)/2),x0=Math.max(-lim,Math.min(lim,xe))-tot/2;
-   rg.forEach((e,i)=>{const x=x0+i*(cw+g)+cw/2,y=y0+l*(ch+g);place(e,x,y,cw,ch,'',0);if(!l)traits.push(`M${xe} ${conjoint?fh/2:fh}V${m}H${x}V${y}`)});
+   rg.forEach((e,i)=>{const x=x0+i*(cw+g)+cw/2,y=y0+l*(ch+g);place(e,x,y,cw,ch,'');if(!l)traits.push(`M${xe} ${conjoint?fh/2:fh}V${m}H${x}V${y}`)});
   }
-  bas=y0+lignesEnf*(ch+g);
  }
- const demi=Math.max(...noeuds.map(k=>Math.max(-k.x,k.x+k.w)))+8;
- return{noeuds,traits,textes,demi,haut:haut-24,bas:bas+16};
+ return{noeuds,traits,textes};
 }
-function dessine(id){
- const p=gens.get(id),zone=$('zone-arbre'),toile=$('toile');if(!p||!zone.clientWidth)return;
- const W=zone.clientWidth,H=zone.clientHeight,c=calcule(p,W,H);
- const w=Math.max(W,2*c.demi),h=Math.max(H,c.bas-c.haut),dx=w/2,dy=(h-(c.bas-c.haut))/2-c.haut;
- toile.style.width=w+'px';toile.style.height=h+'px';
- const garde=new Set(c.noeuds.map(k=>k.p.id));
- toile.querySelectorAll('.carte-p').forEach(e=>{if(!garde.has(e.dataset.p))e.remove()});
+const enveloppe=l=>{const x0=Math.min(...l.map(k=>k.x)),y0=Math.min(...l.map(k=>k.y-(k.pli?14:0))),x1=Math.max(...l.map(k=>k.x+k.w)),y1=Math.max(...l.map(k=>k.y+k.h));return{x:x0,y:y0,w:x1-x0,h:y1-y0}};
+function camera(anime){toile.classList.toggle('anime',!!anime);toile.style.transform=`translate(${cam.x}px,${cam.y}px) scale(${cam.s})`}
+function cadreArbre(anime){
+ const W=zone.clientWidth,H=zone.clientHeight,b=boite,s=Math.max(.2,Math.min(1,(W-12)/b.w,(H-24)/b.h));
+ cam={s,x:W/2-(b.x+b.w/2)*s,y:H/2-(b.y+b.h/2)*s};camera(anime);
+}
+// déplace juste ce qu'il faut pour que ces personnes soient à l'écran
+function rendVisible(ids){
+ const l=ids.map(i=>places.get(i)).filter(Boolean);if(!l.length)return;
+ const b=enveloppe(l),W=zone.clientWidth,H=zone.clientHeight,m=12;
+ const cale=(c,d,t,T)=>{const a=c+d*cam.s,z=a+t*cam.s;return t*cam.s>T-2*m?T/2-(d+t/2)*cam.s:a<m?c+m-a:z>T-m?c-(z-T+m):c};
+ cam.x=cale(cam.x,b.x,b.w,W);cam.y=cale(cam.y,b.y,b.h,H);camera(true);
+}
+function trace(choix,origine){
+ const c=calcule(gens.get(centre),zone.clientWidth);
+ const avant=places;places=new Map(c.noeuds.map(k=>[k.p.id,k]));boite=enveloppe(c.noeuds);
+ const de=origine&&places.get(origine),cles=new Set();
+ const pose=(cle,k,x,y,fait)=>{
+  cles.add(cle);let e=toile.querySelector(`[data-cle="${cle}"]`);const neuf=!e;
+  if(neuf){e=document.createElement('button');e.type='button';e.dataset.cle=cle;toile.append(e)}
+  fait(e);const la=e.dataset.la=`translate(${x}px,${y}px)`;
+  if(neuf){ // une case dépliée sort de la personne sur laquelle on a cliqué
+   e.classList.add('nouveau');e.style.transform=de?`translate(${de.x+de.w/2-k.w/2}px,${de.y}px)`:la;
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{e.classList.remove('nouveau');e.style.transform=e.dataset.la})); // relue : elle a pu changer entre-temps
+  }else e.style.transform=la;
+ };
  for(const k of c.noeuds){
-  let e=toile.querySelector(`[data-p="${k.p.id}"]`);const neuf=!e;
-  if(neuf){e=document.createElement('button');e.type='button';e.dataset.p=k.p.id;toile.append(e)}
-  e.className=`carte-p ${k.p.s} ${k.classe}${neuf?' nouveau':''}`;
-  e.style.width=k.w+'px';e.style.height=k.h+'px';e.style.transform=`translate(${k.x+dx}px,${k.y+dy}px)`;
-  e.setAttribute('aria-label',infos(k.p)+(k.reste?`, ${k.reste} ancêtres au-dessus`:''));
-  if(k.classe==='centre')e.setAttribute('aria-current','true');else e.removeAttribute('aria-current');
-  e.innerHTML=(k.reste?`<span class="plus-haut">▲ ${k.reste}</span>`:'')+`<strong>${k.p.n}</strong>`+(k.p.d&&k.classe!=='puce'?`<small>${k.p.d}</small>`:'');
-  if(neuf)requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.remove('nouveau')));
+  const p=k.p;
+  pose('p-'+p.id,k,k.x,k.y,e=>{
+   e.dataset.p=p.id;e.className=`carte-p ${p.s} ${k.classe}${k.pli?' a-pli':''}${p.id===choix?' on':''}`;e.style.width=k.w+'px';e.style.height=k.h+'px';
+   e.setAttribute('aria-label',infos(p));e.setAttribute('aria-pressed',p.id===choix);
+   e.innerHTML=`<strong>${p.n}</strong>`+(p.d&&k.classe!=='puce'?`<small>${p.d}</small>`:'');
+  });
+  if(k.pli)pose('pli-'+p.id,{...k,w:44},k.x+k.w/2-22,k.y-14,e=>{
+   const o=ouverts.has(p.id),n=compteAncetres(p);
+   e.dataset.pli=p.id;e.className='pli';e.textContent=o?'−':'+ '+n;e.setAttribute('aria-expanded',o);
+   e.title=o?'Replier cette branche':`Déplier : ${n} ancêtre${n>1?'s':''}`;e.setAttribute('aria-label',`${o?'Replier':'Déplier'} les ancêtres de ${Evenements.nom(p)}`);
+  });
  }
+ toile.querySelectorAll('[data-cle]').forEach(e=>{if(!cles.has(e.dataset.cle))e.remove()});
  const s=$('traits'),neufs=s.cloneNode(false); // remplacé pour relancer l'apparition
- neufs.innerHTML=`<g transform="translate(${dx} ${dy})">${c.traits.map(d=>`<path d="${d}"/>`).join('')}${c.textes.map(([x,y,t])=>`<text x="${x}" y="${y}">${t}</text>`).join('')}</g>`;
+ neufs.innerHTML=c.traits.map(d=>`<path d="${d}"/>`).join('')+c.textes.map(([x,y,t])=>`<text x="${x}" y="${y}">${t}</text>`).join('');
  s.replaceWith(neufs);
- zone.scrollLeft=(w-W)/2;zone.scrollTop=h-H<90?0:Math.max(0,dy+60-H/2);
+ return avant;
 }
-$('toile').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)choisir(b.dataset.p)});
+const jusqua=n=>{const o=new Set(),va=(q,k)=>{if(k&&q.par.length){o.add(q.id);parents(q).forEach(x=>va(x,k-1))}};va(gens.get(centre),n);return o};
+let choisi=null;
+// c : pied de l'arbre ; id : personne choisie. Rien ne bouge si elle est déjà à l'écran.
+function dessine(c,id,recadre){
+ if(!zone.clientWidth)return;
+ choisi=id;const neuf=c!==centre;
+ if(neuf){
+  centre=c;const W=zone.clientWidth,H=zone.clientHeight;
+  for(let n=4;n>=2;n--){ouverts=jusqua(n);const b=enveloppe(calcule(gens.get(c),W).noeuds);if(b.w<=W-12&&b.h<=H-24)break}
+ }
+ (chemin(c,id)||[]).slice(0,-1).forEach(i=>ouverts.add(i));
+ trace(id);
+ if(neuf||recadre)cadreArbre(false);
+ if(neuf&&cam.s<.6){cam.s=.8;camera()}
+ rendVisible([id]);
+}
+function plie(id){
+ const ouvre=!ouverts.has(id);ouvre?ouverts.add(id):ouverts.delete(id);
+ const avant=trace(choisi,id).get(id),k=places.get(id);
+ cam.x-=(k.x-avant.x)*cam.s;cam.y-=(k.y-avant.y)*cam.s;camera(true); // la case cliquée reste sous le doigt
+ if(ouvre)rendVisible([id,...gens.get(id).par]);
+}
+function replie(){ouverts=jusqua(1);trace(choisi);cadreArbre(true)}
+const zoomArbre=(f,x,y,anime)=>{const r=zone.getBoundingClientRect(),cx=x==null?r.width/2:x-r.left,cy=y==null?r.height/2:y-r.top,s=Math.min(1.6,Math.max(.2,cam.s*f)),k=s/cam.s;cam={s,x:cx-(cx-cam.x)*k,y:cy-(cy-cam.y)*k};camera(anime)};
+function prepareArbre(){
+ manipule(zone,(dx,dy)=>{cam.x+=dx;cam.y+=dy;camera()},zoomArbre);
+ toile.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.dataset.pli?plie(b.dataset.pli):choisir(b.dataset.p)});
+ toile.addEventListener('focusin',e=>{zone.scrollTo(0,0);if(e.target.matches(':focus-visible'))rendVisible([e.target.dataset.p||e.target.dataset.pli])});
+ zone.querySelector('.zoom').addEventListener('click',e=>{const d=e.target.dataset;if(d.zoom)+d.zoom?zoomArbre(+d.zoom,null,null,true):cadreArbre(true);if('replier'in d)replie()});
+}
+// Garde le pied de l'arbre tant que la personne s'y rattache ; sinon la branche de départ, sinon elle-même.
+function piedPour(c,racine,id){
+ const lie=x=>{const p=gens.get(x);return chemin(x,id)||p.ep===id||p.enfants.includes(id)||fratrie(p).some(f=>f.id===id)};
+ return lie(c)?c:lie(racine)?racine:id;
+}
 
 /* ---------- éventail ---------- */
 const DEMI=100*Math.PI/180;
@@ -122,22 +193,12 @@ function zoome(f,cx=vb[0]+vb[2]/2,cy=vb[1]+vb[3]/2){
  vb=[cx-(cx-vb[0])*k,cy-(cy-vb[1])*k,w,vb[3]*k];cadre();
 }
 function prepareEventail(){
- const svg=$('eventail'),pts=new Map();let bouge=0,pince=0;
- const ici=(x,y)=>{const q=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
- svg.addEventListener('wheel',e=>{e.preventDefault();zoome(Math.exp(-e.deltaY*.0015),...ici(e.clientX,e.clientY))},{passive:false});
- svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)bouge=0;pince=0});
- addEventListener('pointermove',e=>{
-  const o=pts.get(e.pointerId);if(!o)return;
-  const a=ici(...o),b=ici(e.clientX,e.clientY);pts.set(e.pointerId,[e.clientX,e.clientY]);
-  bouge+=Math.hypot(e.clientX-o[0],e.clientY-o[1]);
-  if(pts.size===1){vb[0]-=b[0]-a[0];vb[1]-=b[1]-a[1];cadre()}
-  else{const[p,q]=[...pts.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(pince)zoome(d/pince,...ici((p[0]+q[0])/2,(p[1]+q[1])/2));pince=d}
- });
- for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);pince=0});
- const va=e=>{const g=e.target.closest('.sect');if(g)choisir(g.dataset.p,'arbre')};
- svg.addEventListener('click',e=>{if(bouge<8)va(e)});
+ const svg=$('eventail'),ici=(x,y)=>{const q=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());return[q.x,q.y]};
+ manipule(svg,(dx,dy)=>{const k=svg.getScreenCTM().a;vb[0]-=dx/k;vb[1]-=dy/k;cadre()},(f,x,y)=>zoome(f,...ici(x,y)));
+ const va=e=>{const g=e.target.closest('.sect');if(g)choisir(g.dataset.p)};
+ svg.addEventListener('click',va);
  svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();va(e)}});
- document.querySelector('.zoom').addEventListener('click',e=>{const f=e.target.dataset.zoom;if(f==null)return;if(+f)zoome(+f);else{vb=[...plein];cadre()}});
+ $('zone-eventail').querySelector('.zoom').addEventListener('click',e=>{const f=e.target.dataset.zoom;if(f==null)return;if(+f)zoome(+f);else{vb=[...plein];cadre()}});
 }
 
 /* ---------- lien avec la personne de départ ---------- */
@@ -152,5 +213,5 @@ function lien(racine,id){
  const n=c.length-1,f=p.f;
  return n===1?(f?'mère':'père'):n===2?(f?'grand-mère':'grand-père'):n<=4?'arrière-'.repeat(n-2)+(f?'grand-mère':'grand-père'):`ancêtre à la ${n}e génération`;
 }
-return{init,dessine,eventail,chemin,lien,fratrie};
+return{init,dessine,piedPour,eventail,chemin,lien,fratrie};
 })();

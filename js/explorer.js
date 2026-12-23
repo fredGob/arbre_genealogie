@@ -6,7 +6,7 @@ const SUR={vert:'Certain : acte ou document officiel lu, naissance datée',bleu:
 const localises=evts.filter(e=>e.lieu),annees=evts.filter(e=>e.a!=null).map(e=>e.a);
 const MIN=Math.min(...annees),MAX=Math.max(...annees);
 const TYPES=[['nai','Naissances'],['mar','Mariages'],['dec','Décès'],['vie','Lieux de vie']];
-const etat={vue:'arbre',b:'gaubert',p:null,an:1950,lieu:null,parcours:false};
+const etat={vue:'arbre',b:'gaubert',p:null,c:null,an:1950,lieu:null,parcours:false};
 const actifs=new Set(TYPES.map(t=>t[0]));
 const surCarte=()=>etat.vue==='carte'||etat.vue==='annee';
 const mobile=matchMedia('(max-width:820px)');
@@ -19,17 +19,20 @@ function lis(){
  etat.vue=['arbre','eventail','carte','annee'].includes(h.get('vue'))?h.get('vue'):'arbre';
  etat.b=FAMILLES[h.get('b')]||h.get('b')==='tous'?h.get('b'):surCarte()?'tous':'gaubert';
  etat.p=gens.has(h.get('p'))?h.get('p'):null;
+ etat.c=gens.has(h.get('c'))?h.get('c'):null;
  const an=parseInt(h.get('an'));etat.an=Math.min(MAX,Math.max(MIN,an||1950));
  etat.lieu=LIEUX[h.get('lieu')]?h.get('lieu'):null;
  etat.parcours=!!(h.get('parcours')&&etat.p);
- if(!surCarte()){if(etat.b==='tous')etat.b=etat.p?gens.get(etat.p).fam:'gaubert';if(!etat.p)etat.p=FAMILLES[etat.b].racine}
+ if(!surCarte()){if(etat.b==='tous')etat.b=etat.p?gens.get(etat.p).fam:'gaubert';if(!etat.p)etat.p=FAMILLES[etat.b].racine;pied()}
 }
+// personne au pied de l'arbre
+function pied(){const r=FAMILLES[etat.b].racine;if(!etat.c||gens.get(etat.c).fam!==etat.b)etat.c=r;etat.c=Arbre.piedPour(etat.c,r,etat.p)}
 function va(ch,remplace){
  const avant={...etat};Object.assign(etat,ch);
  if(ch.p&&gens.get(ch.p).fam!==etat.b&&etat.b!=='tous')etat.b=gens.get(ch.p).fam;
- if(!surCarte()){if(etat.b==='tous')etat.b=etat.p?gens.get(etat.p).fam:'gaubert';if(!etat.p||gens.get(etat.p).fam!==etat.b)etat.p=FAMILLES[etat.b].racine;etat.parcours=false}
+ if(!surCarte()){if(etat.b==='tous')etat.b=etat.p?gens.get(etat.p).fam:'gaubert';if(!etat.p||gens.get(etat.p).fam!==etat.b)etat.p=FAMILLES[etat.b].racine;etat.parcours=false;pied()}
  const h=new URLSearchParams({vue:etat.vue,b:etat.b});
- if(etat.p)h.set('p',etat.p);if(etat.vue==='annee')h.set('an',etat.an);if(etat.lieu&&surCarte())h.set('lieu',etat.lieu);if(etat.parcours)h.set('parcours','1');
+ if(etat.p)h.set('p',etat.p);if(etat.vue==='arbre'&&etat.c!==FAMILLES[etat.b].racine)h.set('c',etat.c);if(etat.vue==='annee')h.set('an',etat.an);if(etat.lieu&&surCarte())h.set('lieu',etat.lieu);if(etat.parcours)h.set('parcours','1');
  try{history[remplace?'replaceState':'pushState'](null,'','#'+h)}catch{}
  rends(avant);
 }
@@ -46,7 +49,7 @@ function fiche(p){
  const fil=p.fil.filter(e=>e.lieu||e.type==='vie');
  return`${surCarte()?fermable(etat.parcours?'← Tous les événements':'← Retour à la liste','liste'):''}<h2>${nom(p)}</h2>${lien?`<p class="doux">${lien[0].toUpperCase()+lien.slice(1)} de ${nom(gens.get(racine))}</p>`:''}
  ${l.length?`<dl>${l.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')}</dl>`:''}
- <div class="actions">${etat.vue!=='arbre'?'<button type="button" data-action="arbre">Voir dans l’arbre</button>':''}${fil.some(e=>e.lieu)&&!etat.parcours?'<button type="button" data-action="parcours">Voir son parcours sur la carte</button>':''}</div>
+ <div class="actions">${etat.vue!=='arbre'?'<button type="button" data-action="arbre">Voir dans l’arbre</button>':p.id!==etat.c?'<button type="button" data-action="centrer">Centrer l’arbre ici</button>':''}${etat.vue!=='eventail'&&Arbre.chemin(racine,p.id)?'<button type="button" data-action="eventail">Voir dans l’éventail</button>':''}${fil.some(e=>e.lieu)&&!etat.parcours?'<button type="button" data-action="parcours">Voir son parcours sur la carte</button>':''}</div>
  ${vie.map(t=>`<p>${t}</p>`).join('')}
  <div class="proches">${rang('Parents',par)}${rang(p.ep&&g(p.ep).f?'Conjointe':'Conjoint',p.ep?[g(p.ep)]:[])}${rang(fra.length>1?'Fratrie':fra[0]?.f?'Sœur':'Frère',fra)}${rang(enf.length>1?'Enfants':enf[0]?.f?'Fille':'Fils',enf)}</div>
  ${fil.length?`<h3>Parcours</h3><ul class="parcours">${fil.map(e=>`<li>${Carte.icone(e.type)}<div>${e.lieu||'Lieu non précisé'}${e.doute?' (à vérifier)':''}<small>${e.date} · ${libelle(e)}</small></div></li>`).join('')}</ul>`:''}
@@ -122,7 +125,7 @@ function rends(avant){
   if(!c){const a=p.par.length&&Arbre.chemin(racine,p.par[0]);c=a?[...a,p.id]:[racine,p.id]}
   $('fil').innerHTML=c.map((i,k)=>k===c.length-1?`<b>${gens.get(i).n}</b>`:`<button type="button" data-p="${i}">${gens.get(i).n.split(' ').slice(0,-1).join(' ')}</button>›`).join('');
   $('fil').scrollLeft=9999;
-  if(etat.vue==='arbre')Arbre.dessine(etat.p);else Arbre.eventail(racine,etat.p);
+  if(etat.vue==='arbre'){Arbre.dessine(etat.c,etat.p);$('depart').hidden=etat.c===racine;$('depart').textContent=`← Revenir à ${gens.get(racine).n}`}else Arbre.eventail(racine,etat.p);
  }
  volet(avant);
 }
@@ -148,16 +151,17 @@ function lecture(oui){clearInterval(minuterie);minuterie=null;if(oui){if(etat.an
 const annee=a=>va({an:Math.min(MAX,Math.max(MIN,a)),p:null,parcours:false},true);
 
 /* ---------- liaisons ---------- */
-const choisir=(id,vue)=>{
- // un second clic sur la personne au centre ouvre sa fiche sur téléphone
- if(mobile.matches&&etat.vue==='arbre'&&!vue&&id===etat.p)return ouvre(true);
- va({p:id,...(vue?{vue}:{})});
+const choisir=id=>{
+ // sur téléphone, un second clic sur la même personne ouvre sa fiche
+ if(id===etat.p)return ouvre(true);
+ va({p:id});
 };
 Arbre.init(gens,choisir);
 Carte.init(LIEUX,l=>{lecture(false);va({lieu:l,p:null,parcours:false});if(mobile.matches)ouvre(true)},horsVue);
 $('vues').addEventListener('click',e=>{const v=e.target.dataset.vue;if(!v||v===etat.vue)return;lecture(false);
  const versCarte=v==='carte'||v==='annee';va({vue:v,lieu:null,parcours:false,...(versCarte?{p:null}:{}),...(versCarte&&!surCarte()?{b:'tous'}:{})})});
 $('branches').addEventListener('click',e=>{const b=e.target.dataset.b;if(b)va({b,lieu:null,parcours:false,p:surCarte()?null:FAMILLES[b].racine})});
+$('depart').addEventListener('click',()=>{const r=FAMILLES[etat.b].racine;va({c:r,p:r})});
 $('fil').addEventListener('click',e=>{if(e.target.dataset.p)va({p:e.target.dataset.p})});
 $('types').addEventListener('click',e=>{const t=e.target.closest('[data-type]')?.dataset.type;if(!t)return;actifs.has(t)?actifs.delete(t):actifs.add(t);rends({...etat})});
 $('contenu').addEventListener('click',e=>{
@@ -165,6 +169,8 @@ $('contenu').addEventListener('click',e=>{
  if(d.p){lecture(false);va({p:d.p})}
  else if(d.lieu)va({lieu:d.lieu,p:null});
  else if(d.action==='arbre')va({vue:'arbre',parcours:false});
+ else if(d.action==='eventail')va({vue:'eventail',parcours:false});
+ else if(d.action==='centrer')va({c:etat.p});
  else if(d.action==='parcours')va({vue:etat.vue==='annee'?'annee':'carte',parcours:true,lieu:null});
  else if(d.action==='liste')va(etat.p&&!etat.parcours?{p:null}:{p:null,lieu:null,parcours:false});
  if(d.lieu)Carte.cadrer([d.lieu]);
@@ -182,7 +188,7 @@ $('noms').innerHTML=[...parNom.keys()].sort((a,b)=>a.localeCompare(b,'fr')).map(
 const cherche=e=>{const id=parNom.get(e.target.value);if(!id)return;e.target.value='';e.target.blur();lecture(false);va({p:id,parcours:surCarte()&&gens.get(id).fil.some(x=>x.lieu),lieu:null})};
 $('recherche').addEventListener('input',cherche);$('recherche').addEventListener('change',cherche);
 addEventListener('popstate',()=>{const a={...etat};lis();rends(a)});
-let dim;addEventListener('resize',()=>{clearTimeout(dim);dim=setTimeout(()=>{if(etat.vue==='arbre')Arbre.dessine(etat.p);if(surCarte())Carte.taille()},120)});
+let dim;addEventListener('resize',()=>{clearTimeout(dim);dim=setTimeout(()=>{if(etat.vue==='arbre')Arbre.dessine(etat.c,etat.p,true);if(surCarte())Carte.taille()},120)});
 ouvre(!mobile.matches);mobile.addEventListener('change',()=>ouvre(!mobile.matches));
 lis();rends(null);
 }
