@@ -56,7 +56,7 @@ const visibles=()=>localises.filter(e=>actifs.has(e.type)&&famille(gens.get(e.qu
 function listeCommunes(){
  const v=visibles(),m=new Map();v.forEach(e=>{if(!m.has(e.lieu))m.set(e.lieu,[]);m.get(e.lieu).push(e)});
  const l=[...m].sort((a,b)=>b[1].length-a[1].length);
- return`<h2>D’où vient la famille</h2><p>${pluriel(v.length,'événement')} dans ${pluriel(l.length,'commune')}. Touchez un groupe de points pour zoomer, puis une commune pour lire ses événements.</p>
+ return`<h2>D’où vient la famille</h2><p>${pluriel(v.length,'événement')} dans ${pluriel(l.length,'commune')}. Plus la couleur est foncée, plus il y en a. Touchez une zone pour zoomer, puis une commune pour lire ses événements.</p>
  <ul class="liste">${l.map(([k,x])=>{const a=x.filter(e=>e.a!=null).map(e=>e.a),i=Math.min(...a),j=Math.max(...a);return`<li><button type="button" data-lieu="${k}"><span class="corps">${k}<small>${LIEUX[k].dep}${a.length?` · ${i===j?i:i+' – '+j}`:''}</small></span><span class="nb">${x.length}</span></button></li>`}).join('')}</ul>`;
 }
 function detailCommune(k){
@@ -80,7 +80,7 @@ function listeAnnee(){
  const ligne=(o,lieu)=>{const{p,x}=o,age=x.age==null?'':x.age===0?'né'+(p.f?'e':'')+' cette année':`${x.ageApprox?'environ ':''}${pluriel(x.age,'an')}`;
   return`<li><button type="button" data-p="${p.id}"><span class="corps${x.lieu&&x.ecart>15&&!x.encadre?' pale':''}">${nom(p)}<small>${lieu&&x.lieu?x.lieu+' · ':''}${indice(p,x,an)}</small></span><span class="nb">${age}</span></button></li>`};
  const groupes=[...m].sort((a,b)=>(b[0]===etat.lieu)-(a[0]===etat.lieu)||b[1].length-a[1].length);
- return`<h2>En ${an}</h2><p>${ici.length?`${pluriel(ici.length,'personne')} dans ${pluriel(m.size,'commune')}.`:'Personne n’est situé cette année-là.'} <span class="doux">Chacun reste à son dernier lieu connu ; son point pâlit quand l’information vieillit.</span></p>
+ return`<h2>En ${an}</h2><p>${ici.length?`${pluriel(ici.length,'personne')} dans ${pluriel(m.size,'commune')}.`:'Personne n’est situé cette année-là.'} <span class="doux">Chacun reste à son dernier lieu connu ; sa chaleur baisse quand l’information vieillit.</span></p>
  ${groupes.map(([k,x])=>`<h3>${k}<span>${x.length}</span></h3><ul class="liste">${x.map(o=>ligne(o)).join('')}</ul>`).join('')}
  ${sans.length?`<h3>Lieu inconnu<span>${sans.length}</span></h3><ul class="liste">${sans.map(o=>ligne(o)).join('')}</ul>`:''}
  ${peut.length?`<h3>Peut-être encore en vie<span>${peut.length}</span></h3><p class="doux">Date de décès inconnue : non placés sur la carte.</p><ul class="liste">${peut.map(o=>ligne(o,true)).join('')}</ul>`:''}`;
@@ -91,12 +91,12 @@ function dessineCarte(recadre){
  const p=etat.p&&gens.get(etat.p);
  if(etat.parcours){
   const fil=p.fil.filter(e=>e.lieu),dates=fil.filter(e=>e.a!=null),t=dates.map(e=>e.lieu).filter((l,i,a)=>l!==a[i-1]);
-  Carte.montre(fil.map(e=>({lieu:e.lieu,forme:e.type,info:`${e.date} · ${libelle(e)}`})),{trajet:t,etiquette:l=>{const a=dates.filter(e=>e.lieu===l).flatMap(e=>[e.a,e.b??e.a]);if(!a.length)return'date inconnue';const i=Math.min(...a),j=Math.max(...a);return i===j?String(i):`${i} – ${j}`}});
+  Carte.montre(fil.map(e=>({lieu:e.lieu,type:e.type})),{trajet:t,etiquette:l=>{const a=dates.filter(e=>e.lieu===l).flatMap(e=>[e.a,e.b??e.a]);if(!a.length)return'date inconnue';const i=Math.min(...a),j=Math.max(...a);return i===j?String(i):`${i} – ${j}`}});
  }else if(etat.vue==='carte'){
-  Carte.montre(visibles().map(e=>({lieu:e.lieu,forme:e.type,info:`${e.qui.map(i=>nom(gens.get(i))).join(' et ')} · ${e.date} · ${libelle(e)}`})),{choisi:etat.lieu});
+  Carte.montre(visibles().map(e=>({lieu:e.lieu,type:e.type})),{choisi:etat.lieu});
  }else{
   const s=situe(etat.an).filter(o=>o.x.certain&&o.x.lieu);
-  Carte.montre(s.map(({p,x})=>({lieu:x.lieu,forme:p.fam,info:`${nom(p)} · ${indice(p,x,etat.an)}`,op:x.encadre?1:Math.max(.35,1-Math.max(0,x.ecart-3)/40)})),{choisi:etat.lieu,etiquette:l=>{const n=s.filter(o=>o.x.lieu===l).map(o=>o.p.n.split(' ')[0]);return n.length>3?n.slice(0,2).join(', ')+` +${n.length-2}`:n.join(', ')}});
+  Carte.montre(s.map(({p,x})=>({lieu:x.lieu,op:x.encadre?1:Math.max(.35,1-Math.max(0,x.ecart-3)/40)})),{choisi:etat.lieu,unite:'personne',etiquette:l=>{const n=s.filter(o=>o.x.lieu===l).map(o=>o.p.n.split(' ')[0]);return n.length>3?n.slice(0,2).join(', ')+` +${n.length-2}`:n.join(', ')}});
  }
  if(recadre)Carte.cadrer(etat.lieu&&etat.vue==='carte'?[etat.lieu]:undefined);
  horsVue();
@@ -111,8 +111,7 @@ function rends(avant){
  $('branches').innerHTML=[...Object.entries(FAMILLES).map(([k,f])=>[k,f.titre]),...(surCarte()?[['tous','Les deux']]:[])].map(([k,t])=>`<button type="button" data-b="${k}" aria-pressed="${etat.b===k}">${t}</button>`).join('');
  const p=etat.p&&gens.get(etat.p);
  if(surCarte()){
-  $('types').innerHTML=etat.vue==='carte'?TYPES.map(([k,t])=>`<button type="button" data-type="${k}" aria-pressed="${actifs.has(k)}">${Carte.icone(k)}${t}</button>`).join('')
-   :Object.entries(FAMILLES).filter(()=>etat.b==='tous').map(([k,f])=>`<span class="cle">${Carte.icone(k)}Famille ${f.titre}</span>`).join('');
+  $('types').innerHTML=etat.vue==='carte'?TYPES.map(([k,t])=>`<button type="button" data-type="${k}" aria-pressed="${actifs.has(k)}">${Carte.icone(k)}${t}</button>`).join(''):'';
   $('types').hidden=etat.parcours;
   if(etat.vue==='annee'){$('annee').value=etat.an;$('curseur').value=etat.an;$('curseur').setAttribute('aria-valuetext',`Année ${etat.an}`);if(avant?.vue!=='annee'||avant?.b!==etat.b)densite()}
   Carte.taille();
