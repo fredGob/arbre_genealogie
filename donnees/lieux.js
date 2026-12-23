@@ -2,6 +2,7 @@
 // Sources : geo.api.gouv.fr (France), OpenStreetMap (Italie).
 // alias : autres noms du même lieu dans les fiches.
 var LIEUX={
+// Durfort dans les actes : la commune a changé de nom depuis.
 'Durfort-Lacapelette':{c:[44.1847,1.1548],dep:'Tarn-et-Garonne',alias:['Durfort']},
 'Montesquieu':{c:[44.1852,1.079],dep:'Tarn-et-Garonne'},
 'Miramont-de-Quercy':{c:[44.2306,1.0649],dep:'Tarn-et-Garonne'},

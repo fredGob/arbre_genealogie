@@ -71,7 +71,9 @@ function bornes(p){
 // Où était cette personne cette année-là ? null si pas née ou morte.
 function position(p,an){
  if(p.viv||p.debut==null||an<p.debut||an>p.fin)return null;
- const dates=p.fil.filter(e=>e.a!=null&&(e.lieu||e.type==='vie'));
+ // Une naissance ailleurs (maternité) ne déplace pas des parents dont le séjour est connu.
+ const sejour=a=>p.fil.some(e=>e.type==='vie'&&e.lieu&&e.b&&e.a<=a&&a<=e.b);
+ const dates=p.fil.filter(e=>e.a!=null&&(e.lieu||e.type==='vie')&&!(e.type==='enf'&&sejour(e.a)));
  const avant=dates.filter(e=>e.a<=an),e=avant.at(-1)||null,suite=dates.find(x=>x.a>an&&x.lieu)||null;
  const ecart=e?Math.max(0,an-(e.b??e.a)):null;
  return{certain:an<=p.sur,e,lieu:e?.lieu||null,ecart,suite,encadre:!!(e?.lieu&&suite?.lieu===e.lieu),age:p._nai?an-p._nai.a:null,ageApprox:p._nai?.genre!=='exact'};

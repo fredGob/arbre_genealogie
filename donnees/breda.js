@@ -23,10 +23,10 @@ FAMILLES.breda={titre:'Breda',racine:'claudine',personnes:[
 {id:'gilles',n:'Gilles Breda',x:820,y:310,w:150,s:'bleu',d:'1935 – 2016',q:'',nai:'24 avril 1935, Rubano (Italie)',dec:'26 mai 2016, Brax (31)',par:BREDA,vie:[],src:INSEE},
 {id:'antonio',n:'Antonio Breda',x:1050,y:310,w:180,s:'bleu',d:'1933 – 2003',q:'« Tony »',nai:'9 janvier 1933, Rubano (Italie)',dec:'22 février 2003, Labastide-Saint-Sernin (31)',lv:'Rubano (Italie), puis Labastide-Saint-Sernin (31)',par:BREDA,ep:'marie-madeleine',
  vie:['Dans la famille, on l’appelle « Tony ».','D’après la famille, il arrive en France vers l’âge de 20 ans et devient français par la suite.'],
- sej:[{a:1953,l:'',t:'Arrivée en France vers l’âge de 20 ans, commune non précisée'},{a:null,l:'Labastide-Saint-Sernin'}],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
+ sej:[{a:1950,d:'vers 1950',l:'',t:'Arrivée en France, commune non précisée'},{a:null,l:'Labastide-Saint-Sernin'}],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
 {id:'marie-madeleine',n:'Marie Madeleine Facco',f:1,x:1270,y:310,w:200,s:'bleu',d:'1933 – 2012',q:'« Maria Magdalena »',nai:'22 juin 1933, Mossano (Italie)',dec:'14 septembre 2012, Saint-Jean (31)',lv:'Mossano (Italie), puis Labastide-Saint-Sernin (31)',par:FACCO,ep:'antonio',
  vie:['Dans la famille, on l’appelle « Maria Magdalena ».','Mossano est un village de la province de Vicence, en Vénétie.','D’après la famille, elle arrive en France vers l’âge de 20 ans et devient française par la suite.'],
- sej:[{a:1953,l:'',t:'Arrivée en France vers l’âge de 20 ans, commune non précisée'},{a:null,l:'Labastide-Saint-Sernin'}],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
+ sej:[{a:1950,d:'vers 1950',l:'',t:'Arrivée en France, commune non précisée'},{a:null,l:'Labastide-Saint-Sernin'}],src:'Fichier des décès de l’INSEE, souvenirs de famille. Acte de naissance demandé.'},
 {id:'giacinto',n:'Giacinto Facco',x:1510,y:310,w:150,s:'bleu',d:'1922 – 2008',q:'',nai:'5 décembre 1922, Mossano (Italie)',dec:'8 août 2008, Labastide-Saint-Sernin (31)',par:FACCO,
  vie:['Né dans le même village que sa sœur Marie Madeleine, il est mort dans la commune où elle vivait.'],src:INSEE},
 {id:'claudine',n:'Claudine Breda',t:'Claudine Gaubert, née Breda',f:1,x:1130,y:540,w:200,s:'bleu',par:['antonio','marie-madeleine'],viv:1}

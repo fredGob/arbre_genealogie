@@ -13,4 +13,4 @@ Site statique des familles Gaubert et Breda. Ouvrir `index.html`.
 - **Lieu de vie** : ajouter une ligne dans `sej`, par exemple `sej:[{a:1950,b:1958,l:'Auzielle',t:'Maçon'}]`. C'est ce qui rend le curseur plus précis.
 - **Nouvelle commune** : l'ajouter dans `donnees/lieux.js`. Une commune non reconnue est signalée dans la console du navigateur.
 
-La naissance d'un enfant situe aussi ses parents dans cette commune. Les personnes marquées `viv:1` n'apparaissent jamais sur la carte.
+La naissance d'un enfant situe aussi ses parents dans cette commune, sauf si un lieu de vie avec une année de fin (`b`) couvre déjà cette année. Les personnes marquées `viv:1` n'apparaissent jamais sur la carte.
