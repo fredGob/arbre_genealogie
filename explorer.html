@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Arbre, éventail, carte des événements et curseur des années pour les familles Gaubert et Breda.">
+<title>Explorer la famille</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/explorer.css">
+</head>
+<body>
+<header>
+<a class="retour" href="index.html" aria-label="Retour à l’accueil">←</a>
+<h1>Explorer la famille</h1>
+<nav id="vues" aria-label="Vue">
+<button type="button" data-vue="arbre">Arbre</button>
+<button type="button" data-vue="eventail">Éventail</button>
+<button type="button" data-vue="carte">Carte</button>
+<button type="button" data-vue="annee">Année par année</button>
+</nav>
+<div class="recherche"><input id="recherche" type="search" list="noms" placeholder="Chercher une personne" aria-label="Chercher une personne" autocomplete="off"><datalist id="noms"></datalist></div>
+</header>
+<main>
+<div class="barre">
+<div id="branches" class="segments" role="group" aria-label="Branche"></div>
+<div id="fil" class="fil"></div>
+<div id="types" class="types" role="group" aria-label="Types d’événements"></div>
+</div>
+<section id="zone-arbre" class="zone" aria-label="Arbre centré sur une personne"><div id="toile"><svg id="traits" aria-hidden="true"></svg></div></section>
+<section id="zone-eventail" class="zone" aria-label="Éventail des ancêtres"><svg id="eventail" role="group" aria-label="Éventail des ancêtres"></svg><div class="zoom"><button type="button" data-zoom="1.35" aria-label="Agrandir">+</button><button type="button" data-zoom="0.74" aria-label="Réduire">−</button><button type="button" data-zoom="0">Tout voir</button></div></section>
+<section id="zone-carte" class="zone" aria-label="Carte"><div id="carte"></div>
+<div class="outils-carte"><button type="button" id="tout-voir">Tout voir</button><button type="button" id="fond" aria-pressed="false">Carte de 1820-1866</button></div>
+<button type="button" id="hors-vue" hidden></button>
+</section>
+<div id="frise">
+<button type="button" id="lecture" aria-label="Faire défiler les années">▶</button>
+<button type="button" id="moins" aria-label="Année précédente">−</button>
+<output id="annee" for="curseur"></output>
+<button type="button" id="plus" aria-label="Année suivante">+</button>
+<div class="piste"><svg id="densite" preserveAspectRatio="none" aria-hidden="true"></svg><input id="curseur" type="range" step="1" aria-label="Année"><div id="reperes" aria-hidden="true"></div></div>
+</div>
+</main>
+<aside id="volet" aria-label="Détails"><button type="button" id="bascule" aria-expanded="false" aria-controls="contenu"><span id="titre-volet"></span><span id="signe" aria-hidden="true"></span></button><div id="contenu" tabindex="-1"></div></aside>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="donnees/gaubert.js"></script>
+<script src="donnees/breda.js"></script>
+<script src="donnees/lieux.js"></script>
+<script src="js/evenements.js"></script>
+<script src="js/arbre.js"></script>
+<script src="js/carte.js"></script>
+<script src="js/explorer.js"></script>
+</body>
+</html>

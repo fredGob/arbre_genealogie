@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Découvrez les arbres généalogiques des branches Gaubert et Breda.">
+<meta name="description" content="Arbres et carte des branches familiales Gaubert et Breda.">
 <title>Arbres généalogiques</title>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f5f0f7,#17101c);--ink:light-dark(#241a2b,#f3edf6);--soft:light-dark(#5d5265,#bcaec5);--button:light-dark(#4a2560,#6f3f88);--button-hover:light-dark(#351a45,#825399);--focus:light-dark(#c08a00,#e4b63a)}
@@ -18,6 +18,7 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .bouton:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
 .bouton strong{font:600 30px/1.2 Georgia,"Times New Roman",serif}
 .bouton .action{margin-top:8px;font-size:15px;opacity:.85}
+.anciens{margin:28px 0 0;color:var(--soft);font-size:15px}.anciens a{color:inherit;padding:8px 2px}
 @media(max-width:480px){nav{grid-template-columns:1fr}.bouton{min-height:130px}}
 @media(prefers-reduced-motion:reduce){.bouton{transition:none}.bouton:hover{transform:none}}
 </style>
@@ -25,11 +26,14 @@ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 <body>
 <main>
 <h1>Arbres généalogiques</h1>
-<p class="intro">Choisissez une branche familiale pour explorer son arbre.</p>
-<nav aria-label="Choix de la branche familiale">
-<a class="bouton" href="arbre_gaubert.html"><span>Branche</span><strong>Gaubert</strong><span class="action">Voir l’arbre →</span></a>
-<a class="bouton" href="arbre_breda.html"><span>Branche</span><strong>Breda</strong><span class="action">Voir l’arbre →</span></a>
+<p class="intro">Remontez une branche de proche en proche, ou suivez la famille sur la carte au fil des années.</p>
+<nav aria-label="Explorer la famille">
+<a class="bouton" href="explorer.html#vue=arbre&amp;b=gaubert"><span>Branche</span><strong>Gaubert</strong><span class="action">Voir l’arbre →</span></a>
+<a class="bouton" href="explorer.html#vue=arbre&amp;b=breda"><span>Branche</span><strong>Breda</strong><span class="action">Voir l’arbre →</span></a>
+<a class="bouton" href="explorer.html#vue=carte&amp;b=tous"><span>Les deux familles</span><strong>Carte</strong><span class="action">Voir les événements →</span></a>
+<a class="bouton" href="explorer.html#vue=annee&amp;b=tous&amp;an=1950"><span>Où étaient-ils en…</span><strong>1950</strong><span class="action">Choisir une année →</span></a>
 </nav>
+<p class="anciens">Première version des arbres : <a href="arbre_gaubert.html">Gaubert</a>, <a href="arbre_breda.html">Breda</a></p>
 </main>
 </body>
 </html>
