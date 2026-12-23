@@ -9,7 +9,7 @@ Site statique des familles Gaubert et Breda. Ouvrir `index.html`.
 
 ## Ajouter une information
 
-- **Naissance, mariage, décès** : écrire `date, commune` dans `nai`, `mar` ou `dec`. Le point apparaît sur la carte.
+- **Naissance, mariage, décès** : écrire `date, commune` dans `nai`, `mar` ou `dec`. L'événement apparaît sur la carte.
 - **Lieu de vie** : ajouter une ligne dans `sej`, par exemple `sej:[{a:1950,b:1958,l:'Auzielle',t:'Maçon'}]`. C'est ce qui rend le curseur plus précis.
 - **Nouvelle commune** : l'ajouter dans `donnees/lieux.js`. Une commune non reconnue est signalée dans la console du navigateur.
 
